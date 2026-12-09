@@ -75,7 +75,7 @@ The login page (`/login`) supports:
 Google sign-in uses the callback path:
 
 ```text
-https://YOUR-PRODUCTION-HOST/api/auth/callback/google
+https://sunnywork.vercel.app/api/auth/callback/google
 ```
 
 The login flow returns users to `/org` after successful authentication. Google requests the basic OpenID, email and profile identity scopes; it does not request Gmail mailbox access.
@@ -167,13 +167,13 @@ Google login is direct OAuth through Better Auth; it does not require a producti
 8. Add this **Authorised JavaScript origin** (no path):
 
 ```text
-https://YOUR-PRODUCTION-HOST
+https://sunnywork.vercel.app
 ```
 
 9. Add this exact **Authorised redirect URI**:
 
 ```text
-https://YOUR-PRODUCTION-HOST/api/auth/callback/google
+https://sunnywork.vercel.app/api/auth/callback/google
 ```
 
 10. For local testing, also add:
@@ -242,7 +242,7 @@ Git commands are more reliable for large directory trees and preserve file struc
 
 After Vercel reports the deployment as **Ready**:
 
-1. Open `https://YOUR-PRODUCTION-HOST/` and confirm the home page loads.
+1. Open `https://sunnywork.vercel.app/` and confirm the home page loads.
 2. Open `/api/health`; it should return JSON containing `{"ok":true}`.
 3. Open `/login` and confirm the Google button is visible.
 4. Test Google sign-in and verify that it returns to `/org`.

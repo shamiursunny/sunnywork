@@ -41,7 +41,7 @@ Review the migration output. Do not run migrations against the wrong Neon branch
 4. Set the authorised redirect URI to the exact production callback:
 
 ```text
-https://YOUR-PRODUCTION-HOST/api/auth/callback/google
+https://sunnywork.vercel.app/api/auth/callback/google
 ```
 
 5. Add test-user Google accounts if the consent screen remains in Testing.
