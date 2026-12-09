@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { isAdminEmail, PLAN_PRICE_CENTS } from "@/lib/make/admin";
-import { adminAddInvoice, adminDesk, adminUpdateClient } from "@/lib/make/admin.server";
+import { adminAddInvoice, adminDesk, adminUpdateClient } from "@/lib/make/admin-functions";
 import type { PlanId } from "@/lib/make/account";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { formatNumber } from "@/lib/utils";
