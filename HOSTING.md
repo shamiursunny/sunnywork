@@ -59,8 +59,9 @@ The app uses OpenID Connect identity scopes (openid, email, profile), not Gmail 
 5. Install command: `npm ci`.
 6. Build command: `npm run build`.
 7. Node.js: **22.x**.
-8. Add the Production environment variables before deploying.
-9. Deploy and inspect the full build log.
+8. Function region: **Singapore (`sin1`)**, matching Neon AWS Singapore (`ap-southeast-1`); this is set in `vercel.json`.
+9. Add the Production environment variables before deploying.
+10. Deploy and inspect the full build log.
 
 ### Required Production environment variables
 
