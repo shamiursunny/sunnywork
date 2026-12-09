@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { PLAN_LIMITS, toAccountPayload } from "@/lib/make/account";
-import { deleteAccountData } from "@/lib/make/account.server";
+import { deleteAccountData } from "@/lib/make/account-actions";
 import { useMakeStore } from "@/lib/make/store";
 import { formatNumber } from "@/lib/utils";
 
