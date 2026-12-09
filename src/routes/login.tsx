@@ -66,15 +66,21 @@ function Login() {
         <h1 className="mt-8 font-display text-2xl font-semibold tracking-tight">
           {mode === "in" ? "Log in to SUNNYWORK" : "Create your account"}
         </h1>
-        <p className="mt-1 text-sm text-muted">Continue with Google, X, or your work email.</p>
+        <p className="mt-1 text-sm text-muted">
+          {GROK_PROVIDERS.length
+            ? `Continue with ${GROK_PROVIDERS.map((p) => p.label).join(" or ")}, or your work email.`
+            : "Sign in or create an account with your work email."}
+        </p>
 
         {!authEnabled ? (
           <p className="mt-6 text-sm text-muted">Sign-in is disabled.</p>
         ) : (
           <>
-            <div className="mt-6 space-y-2">
-              {GROK_PROVIDERS.map((p) => (
-                <Button
+            {GROK_PROVIDERS.length > 0 ? (
+              <>
+                <div className="mt-6 space-y-2">
+                  {GROK_PROVIDERS.map((p) => (
+                    <Button
                   key={p.providerId}
                   type="button"
                   variant="secondary"
@@ -84,15 +90,17 @@ function Login() {
                 >
                   {p.label === "Google" ? <GoogleMark /> : <XMark />}
                   {busy === p.providerId ? "Connecting…" : `Continue with ${p.label}`}
-                </Button>
-              ))}
-            </div>
+                  </Button>
+                  ))}
+                </div>
 
-            <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-wider text-subtle">
-              <span className="h-px flex-1 bg-border" />
-              or email
-              <span className="h-px flex-1 bg-border" />
-            </div>
+                <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-wider text-subtle">
+                  <span className="h-px flex-1 bg-border" />
+                  or email
+                  <span className="h-px flex-1 bg-border" />
+                </div>
+              </>
+            ) : null}
 
             <form className="space-y-3" onSubmit={(e) => void onEmail(e)}>
               {mode === "up" ? (
