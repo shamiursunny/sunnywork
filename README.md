@@ -68,7 +68,7 @@ The application uses Better Auth on its own same-origin `/api/auth/*` endpoints.
 
 The login page (`/login`) supports:
 
-1. **Google sign-in:** direct Google OAuth. The server requires `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`; the Google button is shown when the build variable `VITE_GOOGLE_AUTH_ENABLED=true` is set.
+The base production deployment works with email/password authentication. Google sign-in is an optional activation step: the server requires `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and the Google button is shown only when the build variable `VITE_GOOGLE_AUTH_ENABLED=true` is set.
 2. **Email and password:** enabled in the current source. Passwords must be 8–128 characters. No outbound email provider is configured, so email verification messages and password-reset email delivery are not available until an email service is integrated.
 3. **X sign-in:** optional and routed through the Grok auth broker. It is hidden unless `VITE_GROK_AUTH_ENABLED=true` is set at build time and matching production broker credentials are configured on the server.
 
