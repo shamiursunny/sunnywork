@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { adminPaymentSettings, adminSavePayment, adminTestPayment } from "@/lib/make/paddle.server";
+import { adminPaymentSettings, adminSavePayment, adminTestPayment } from "@/lib/make/paddle-actions";
 
 type PaymentView = {
   enabled: boolean;
