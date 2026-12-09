@@ -2,8 +2,8 @@
 /**
  * Deploy-time database migrator (node-postgres, `pg`).
  *
- * Runs during `npm run build` — on every Vercel deploy — applying pending files
- * in ../migrations to DIRECT_URL (preferred) or DATABASE_URL (fallback).
+ * Explicit migrator invoked by `npm run db:migrate` — not part of `npm run build`.
+ * Applies pending files in ../migrations to DIRECT_URL (preferred) or DATABASE_URL (fallback).
  * Use a direct Neon endpoint for schema changes; app traffic uses DATABASE_URL.
  * Each file is applied in one transaction and
  * recorded in a `_migrations` table, so it runs once and is safe to re-run.
