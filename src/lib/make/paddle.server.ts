@@ -51,11 +51,11 @@ export async function loadPaddleConfig(): Promise<PaddleConfig> {
   }
 }
 
-function checkoutReady(cfg: PaddleConfig): boolean {
+export function checkoutReady(cfg: PaddleConfig): boolean {
   return cfg.enabled && Boolean(cfg.token && cfg.priceId && cfg.webhookSecret);
 }
 
-function checkoutMessage(cfg: PaddleConfig): string {
+export function checkoutMessage(cfg: PaddleConfig): string {
   if (!cfg.enabled) return "Payments are turned off. An admin can turn them on under Admin, then Payments.";
   if (!cfg.token || !cfg.priceId || !cfg.webhookSecret) {
     return "Paddle is not finished yet. An admin still needs the token, the Pro price, and the notification secret.";
@@ -208,7 +208,7 @@ function keepSecret(next: string, prev: string): string {
   return value.slice(0, 500);
 }
 
-async function storedPayment(): Promise<PaddleSettingsInput> {
+export async function storedPayment(): Promise<PaddleSettingsInput> {
   const fallback = paddleEnv();
   const fromEnv: PaddleSettingsInput = {
     enabled: Boolean(fallback.token && fallback.priceId && fallback.webhookSecret),
@@ -255,7 +255,7 @@ function cleanPayment(input: PaddleSettingsInput): PaddleSettingsInput {
   };
 }
 
-async function mergePayment(input: PaddleSettingsInput): Promise<PaddleSettingsInput> {
+export async function mergePayment(input: PaddleSettingsInput): Promise<PaddleSettingsInput> {
   const stored = await storedPayment();
   const next = cleanPayment(input);
   return {
@@ -268,7 +268,7 @@ async function mergePayment(input: PaddleSettingsInput): Promise<PaddleSettingsI
   };
 }
 
-async function webhookUrl(): Promise<string> {
+export async function webhookUrl(): Promise<string> {
   try {
     const { getRequest } = await import("@tanstack/react-start/server");
     const request = getRequest();
@@ -281,7 +281,7 @@ async function webhookUrl(): Promise<string> {
   }
 }
 
-function presentPayment(form: PaddleSettingsInput, url: string) {
+export function presentPayment(form: PaddleSettingsInput, url: string) {
   return {
     ok: true as const,
     enabled: form.enabled,
@@ -295,14 +295,14 @@ function presentPayment(form: PaddleSettingsInput, url: string) {
   };
 }
 
-async function callerIsAdmin(userId: string): Promise<boolean> {
+export async function callerIsAdmin(userId: string): Promise<boolean> {
   const { getSql } = await import("@/lib/db");
   const sql = await getSql();
   const rows = await sql<{ email: string }>`select email from "user" where id = ${userId}`;
   return (rows[0]?.email || "").trim().toLowerCase() === ADMIN_EMAIL;
 }
 
-const denied = { ok: false as const, error: "This page is only for the SUNNYWORK admin account." };
+export const denied = { ok: false as const, error: "This page is only for the SUNNYWORK admin account." };
 
 export const adminPaymentSettings = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
