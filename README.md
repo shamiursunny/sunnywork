@@ -4,43 +4,44 @@
 
 - **Author:** Shamiur Rashid Sunny
 - **Copyright holder:** Shamiur Rashid Sunny
-- **Author website:** [https://shamiur.com](https://shamiur.com)
-- **Licence:** Proprietary. All rights reserved. See [`LICENSE`](./LICENSE).
+- **Author website:** https://shamiur.com
+- **Licence:** Proprietary. All rights reserved. See [LICENSE](./LICENSE).
 
-This repository contains the application source. It does not include deployment credentials. You must create and configure your own GitHub, Vercel, Neon and Google OAuth resources before production use.
+This repository contains the application source. It does not contain deployment credentials. Production deployment requires a Neon PostgreSQL database, Vercel environment variables, and (for Google sign-in) a Google OAuth Web client.
 
 ## Contents
 
 - [Requirements](#requirements)
-- [Run locally](#run-locally)
-- [Authentication options](#authentication-options)
-- [Deploy to GitHub-and-Vercel with Neon](#deploy-to-github-and-vercel-with-neon)
+- [Local development](#local-development)
+- [Authentication](#authentication)
+- [Deploy to Vercel with Neon](#deploy-to-vercel-with-neon)
 - [Configure Google sign-in](#configure-google-sign-in)
 - [Environment variables](#environment-variables)
 - [Database migrations](#database-migrations)
 - [Manual GitHub upload](#manual-github-upload)
-- [Verification and troubleshooting](#verification-and-troubleshooting)
+- [Post-deployment checks](#post-deployment-checks)
 - [Ownership and third-party rights](#ownership-and-third-party-rights)
 
-For the longer, ordered hosting walkthrough, see [`HOSTING.md`](./HOSTING.md).
+For a more detailed deployment checklist, read [HOSTING.md](./HOSTING.md).
 
 ## Requirements
 
-- Node.js 22.x (use the same major version locally and on Vercel).
-- npm (the repository includes `package-lock.json`).
-- A PostgreSQL database for persistent hosted data. Neon is the documented option.
-- A Google Cloud project and OAuth Web application client if you want Google sign-in on your own domain.
+- Node.js **22.x**.
+- npm (use the committed `package-lock.json` and `npm ci`).
+- A Neon PostgreSQL database for persistent hosted data.
+- A Google Cloud project and OAuth **Web application** client for Google sign-in.
+- A GitHub account and a Vercel account with permission to import this repository.
 
-## Run locally
+## Local development
 
 ```bash
-git clone https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPOSITORY.git
-cd YOUR_REPOSITORY
+git clone https://github.com/shamiursunny/sunnywork.git
+cd sunnywork
 npm ci
 cp .env.example .env
 ```
 
-Edit `.env` and add the values you need. Never commit `.env`.
+Edit `.env` with local credentials. Never commit `.env`.
 
 Start the development server:
 
@@ -48,9 +49,9 @@ Start the development server:
 npm run dev
 ```
 
-Open `http://localhost:8080`.
+Open http://localhost:8080.
 
-Useful commands:
+Useful checks and commands:
 
 ```bash
 npm run typecheck
@@ -59,238 +60,211 @@ npm run build
 npm run db:migrate
 ```
 
-`npm run build` runs the production Vite build and then the database migration command. The migration command skips when neither `DIRECT_URL` nor `DATABASE_URL` is available. Do not point a local build at a production database unless you deliberately intend to apply the pending migrations.
+**Important:** `npm run build` only builds the application. It does not modify a database. Run `npm run db:migrate` deliberately when you intend to apply schema changes.
 
-## Authentication options
+## Authentication
 
-The application uses Better Auth at the same-origin `/api/auth/*` routes and stores users and sessions in PostgreSQL when `DATABASE_URL` is configured.
+The application uses Better Auth on its own same-origin `/api/auth/*` endpoints. When `DATABASE_URL` is configured, Better Auth and application data use PostgreSQL.
 
-The login page (`/login`) provides:
+The login page (`/login`) supports:
 
-1. **Continue with Google.** On your own Vercel/custom domain, configure `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to use Google's OAuth directly.
-2. **Continue with X.** This uses the Grok authentication broker. A production deployment needs a broker client registered for the deployed X callback `https://YOUR-VERCEL-HOST/api/auth/oauth2/callback/grok-x`. No broker client secret is embedded in this repository; the X button is hidden unless `VITE_GROK_AUTH_ENABLED=true` is set in the client build and matching server credentials are configured.
-3. **Email and password.** The current source enables Better Auth email/password sign-up and sign-in. Password length is configured between 8 and 128 characters. The application does not currently configure an outbound email provider for verification or password-reset delivery, so do not assume those email workflows are operational.
+1. **Google sign-in:** direct Google OAuth. The server requires `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`; the Google button is shown when the build variable `VITE_GOOGLE_AUTH_ENABLED=true` is set.
+2. **Email and password:** enabled in the current source. Passwords must be 8–128 characters. No outbound email provider is configured, so email verification messages and password-reset email delivery are not available until an email service is integrated.
+3. **X sign-in:** optional and routed through the Grok auth broker. It is hidden unless `VITE_GROK_AUTH_ENABLED=true` is set at build time and matching production broker credentials are configured on the server.
 
-Google sign-in returns to `/org` after a successful login. The Google callback path is `/api/auth/callback/google`.
+Google sign-in uses the callback path:
 
-## Deploy to GitHub and Vercel with Neon
+```text
+https://YOUR-PRODUCTION-HOST/api/auth/callback/google
+```
 
-The recommended topology is:
+The login flow returns users to `/org` after successful authentication. Google requests the basic OpenID, email and profile identity scopes; it does not request Gmail mailbox access.
 
-- **GitHub:** source control.
-- **Vercel:** builds and hosts the TanStack Start application.
-- **Neon:** managed PostgreSQL.
-- **Better Auth:** application sessions and identity records.
-- **Google OAuth:** direct Google sign-in on the deployed hostname.
+## Deploy to Vercel with Neon
 
-### 1. Create or choose a Neon project
+### 1. Create the Neon database
 
 1. Sign in to [Neon Console](https://console.neon.tech/).
-2. Create a project (or choose a project/database you are authorised to use).
-3. Choose a region close to the Vercel deployment region.
-4. Open **Connect** and select the branch, database and role.
-5. Copy the **pooled** connection string for application traffic. Its hostname contains `-pooler`.
-6. Also copy the **direct** connection string for schema migrations. Its hostname does not contain `-pooler`.
+2. Create a Neon project or select a project/database you are authorised to use.
+3. Choose a region reasonably close to the Vercel Functions region.
+4. Open **Connect** and select the correct branch, database and role.
+5. Copy the **pooled** connection string for application traffic. Its hostname includes `-pooler`. This is `DATABASE_URL`.
+6. Copy the **direct** connection string for schema migrations. Its hostname does not include `-pooler`. This is `DIRECT_URL`.
 
-Keep both strings private. The application uses `DATABASE_URL` for normal database queries and Better Auth. The migration script prefers `DIRECT_URL` and falls back to `DATABASE_URL` if `DIRECT_URL` is not set. Both URLs must point to the same Neon branch and database.
+Both connection strings must point to the same Neon branch, database and role. Keep them private. Use the pooled URL for app traffic and the direct URL for migrations.
 
-### 2. Push the source to GitHub
+### 2. Apply the initial database migrations
 
-Create a repository in your GitHub account. If you are updating the existing Sunnywork repository, use the dedicated working branch and do not replace `main`:
-
-```bash
-git clone https://github.com/shamiursunny/make-clone-saas.git
-cd make-clone-saas
-git switch sunnywork/deploy-neon-managed-auth
-```
-
-Extract the clean source ZIP into this working directory, replacing the project files but keeping the `.git` directory. Review the changes before committing:
+Do this once before sending production traffic to the app. From a trusted local terminal in the repository:
 
 ```bash
-git status --short
-git diff --stat
-git diff --check
+npm ci
+export DIRECT_URL='PASTE_YOUR_NEON_DIRECT_CONNECTION_STRING'
+npm run db:migrate
+unset DIRECT_URL
 ```
 
-Check carefully that `.env`, secrets, database URLs and OAuth client secrets are not staged. Then:
+The migration runner creates/updates its `_migrations` bookkeeping table and applies pending root-level SQL files in separate transactions. It skips migrations already recorded. Review migration SQL before applying future schema changes. Never use a production database URL for an unreviewed migration.
 
-```bash
-git add -A
-git status --short
-git commit -m "docs: complete Sunnywork deployment setup"
-git push origin sunnywork/deploy-neon-managed-auth
-```
+If your shell stores command history, avoid placing real credentials directly in a command that will be saved. Prefer a temporary environment variable entered interactively or a local secret manager.
 
-If you are starting with a completely empty repository instead, follow the alternative commands in [Manual GitHub upload](#manual-github-upload).
+### 3. Import this GitHub repository into Vercel
 
-### 3. Import the repository into Vercel
+1. Open [Vercel](https://vercel.com/) and choose **Add New → Project**.
+2. Import **shamiursunny/sunnywork** from GitHub. Authorise the GitHub integration if Vercel asks.
+3. Set the **Production Branch** to `main`.
+4. Set the project root directory to the repository root (`.`).
+5. Use the repository's Vercel configuration: framework **TanStack Start**, install command `npm ci`, build command `npm run build`.
+6. Set the Node.js version to **22.x**.
+7. Add the Production environment variables listed below before deploying.
+8. Deploy. Inspect the Vercel build log; do not treat a queued deployment as a successful deployment.
 
-1. Sign in to [Vercel](https://vercel.com/).
-2. Choose **Add New → Project** and import the GitHub repository.
-3. Select the deployment branch `sunnywork/deploy-neon-managed-auth` as the Production Branch if you want Vercel's Production deployment to follow that branch. Otherwise keep it as a Preview branch until you are ready.
-4. Framework preset: Vite (the repository contains `vercel.json`).
-5. Install command: `npm ci`.
-6. Build command: `npm run build`.
-7. Set the Node.js version to **22.x** in the Vercel project settings.
-8. Deploy once to obtain the Vercel hostname. Then configure the environment variables and redeploy.
+Do not enable automatic Production deployments from an unreviewed feature branch. Pull requests and non-production branches should be Preview deployments.
 
-Do not assume that a successful Vercel build proves Google OAuth works. Complete the Google setup below and test an actual sign-in.
+### 4. Configure Vercel environment variables
 
-### 4. Add Vercel environment variables
+In **Vercel → Project → Settings → Environment Variables**, add the following for **Production**:
 
-Open **Project → Settings → Environment Variables**. Add the variables to the environments you intend to use. For Production, use the production hostname in `BETTER_AUTH_URL`. For Preview deployments, use the actual Preview hostname or configure a separate Preview OAuth client and database. Avoid sharing a production database with untrusted Preview deployments.
-
-| Variable | Required? | Purpose |
+| Variable | Required | Value |
 |---|---:|---|
-| `DATABASE_URL` | Yes for persistent hosted data | Neon pooled PostgreSQL connection string (`-pooler` hostname). |
-| `DIRECT_URL` | Recommended | Neon direct PostgreSQL connection string, used by the migration script. |
-| `BETTER_AUTH_URL` | Yes for hosted authentication | Exact public origin, e.g. `https://your-project.vercel.app`, with no trailing slash. |
-| `BETTER_AUTH_SECRET` | Yes | Long random secret used to protect Better Auth sessions and tokens. |
-| `VITE_AUTH_ENABLED` | Yes, set to `true` | Keeps the login UI enabled in the built client. |
-| `GOOGLE_CLIENT_ID` | Yes for direct Google login | OAuth client ID from Google Cloud. |
-| `GOOGLE_CLIENT_SECRET` | Yes for direct Google login | OAuth client secret from Google Cloud. |
-| `VITE_GOOGLE_AUTH_ENABLED` | Yes for Google button | Set to `true` when Google OAuth credentials are configured. |
-| `GROK_AUTH_CLIENT_ID` | Only for production X sign-in | Per-app client ID issued by the Grok auth broker. |
-| `GROK_AUTH_CLIENT_SECRET` | Only for production X sign-in | Matching per-app broker secret. |
-| `GROK_AUTH_ISSUER` | Optional for X sign-in | Broker issuer; defaults in the source to `https://auth.grok.me`. |
-| `VITE_GROK_AUTH_ENABLED` | Only for X sign-in | Set to `true` only when the matching production broker credentials are configured. |
-| `POLLINATIONS_API_KEY` | Optional | Used only by features that call the Pollinations service. |
-| `XAI_API_KEY` | Optional | Used only by features that call xAI. |
+| `DATABASE_URL` | Yes | Neon pooled PostgreSQL URL (hostname contains `-pooler`). |
+| `BETTER_AUTH_URL` | Yes | Exact canonical production origin, e.g. `https://sunnywork.vercel.app`; no trailing slash or path. |
+| `BETTER_AUTH_SECRET` | Yes | A new strong random secret; never reuse a preview or development secret. |
+| `VITE_AUTH_ENABLED` | Yes | `true`. |
+| `GOOGLE_CLIENT_ID` | For Google login | Google OAuth Web client ID. |
+| `GOOGLE_CLIENT_SECRET` | For Google login | Matching Google OAuth Web client secret. |
+| `VITE_GOOGLE_AUTH_ENABLED` | For Google login | `true`. |
+| `POLLINATIONS_API_KEY` | Optional | Only if using the Pollinations-backed features. |
+| `XAI_API_KEY` | Optional | Only if using xAI-backed features. |
+| `GROK_AUTH_CLIENT_ID` | Optional, X only | Per-app production client ID from the Grok auth broker. |
+| `GROK_AUTH_CLIENT_SECRET` | Optional, X only | Matching per-app production client secret. |
+| `GROK_AUTH_ISSUER` | Optional, X only | Defaults to `https://auth.grok.me`. |
+| `VITE_GROK_AUTH_ENABLED` | Optional, X only | Set to `true` only when broker credentials are configured. |
 
-Generate a new Better Auth secret locally:
+`DIRECT_URL` is **not required by the Vercel build**. Migrations are intentionally separate from routine builds. Add `DIRECT_URL` to Vercel only if you later implement a separately controlled migration job; do not make every build mutate the production database.
+
+Generate a fresh Better Auth secret locally:
 
 ```bash
 openssl rand -base64 32
 ```
 
-Paste the generated value directly into Vercel's secret environment variable field. Do not put it in source code, README files, GitHub issues or chat messages.
+Paste the generated value directly into Vercel's sensitive environment-variable field. Do not put it in Git, the README, issue comments or chat.
 
-The Vercel build must be able to read `DATABASE_URL` and `DIRECT_URL` because the current build command runs database migrations. The runtime also needs `DATABASE_URL`. Mark secrets as sensitive where Vercel offers that option.
+For Preview deployments, use a separate Neon branch/database and a Preview-specific auth configuration. If you have not configured Preview OAuth and a stable Preview `BETTER_AUTH_URL`, set `VITE_AUTH_ENABLED=false` and `VITE_GOOGLE_AUTH_ENABLED=false` for Preview builds. Do not expose Production database credentials to untrusted Preview builds.
 
-## Configure Google sign-in
+### 5. Configure Google sign-in
 
-Google sign-in on your own domain is direct OAuth through Better Auth. It does not require a production Grok broker client.
+Google login is direct OAuth through Better Auth; it does not require a production Grok broker client.
 
-1. Open [Google Cloud Console](https://console.cloud.google.com/).
-2. Create or select a Google Cloud project.
-3. Open **Google Auth Platform** (or **APIs & Services → OAuth consent screen**, depending on the Console layout).
-4. Configure the app name, support email, developer contact and audience.
-5. Request only the basic OpenID, email and profile scopes used by this application.
-6. If the consent screen is in **Testing**, add each account that should be allowed to sign in as a test user. To allow general Google accounts, complete the publishing/verification steps Google requires for your app.
-7. Open **Credentials → Create credentials → OAuth client ID**.
-8. Select **Web application**.
-9. Add the authorised JavaScript origin for the deployed site:
-
-```text
-https://YOUR-VERCEL-HOST
-```
-
-10. Add the exact authorised redirect URI:
+1. Open [Google Cloud Console](https://console.cloud.google.com/) and select or create a project.
+2. Open **Google Auth Platform** (or **APIs & Services → OAuth consent screen**, depending on the Console layout).
+3. Configure the app name, support email, developer contact and audience.
+4. Request only the basic OpenID, email and profile scopes. This application does not need Gmail API access for sign-in.
+5. If the OAuth consent screen is in **Testing**, add the Google accounts that should be allowed to sign in as test users. Complete Google's publishing/verification requirements before opening access to a wider audience.
+6. Open **Credentials → Create credentials → OAuth client ID**.
+7. Choose **Web application**.
+8. Add this **Authorised JavaScript origin** (no path):
 
 ```text
-https://YOUR-VERCEL-HOST/api/auth/callback/google
+https://YOUR-PRODUCTION-HOST
 ```
 
-For local development, also add:
+9. Add this exact **Authorised redirect URI**:
 
 ```text
-http://localhost:8080
-http://localhost:8080/api/auth/callback/google
+https://YOUR-PRODUCTION-HOST/api/auth/callback/google
 ```
 
-11. Copy the OAuth client ID and secret into Vercel as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
-12. Confirm `BETTER_AUTH_URL` exactly matches the deployed origin, with no trailing slash.
-13. Redeploy after changing environment variables.
+10. For local testing, also add:
+    - Origin: `http://localhost:8080`
+    - Redirect URI: `http://localhost:8080/api/auth/callback/google`
+11. Copy the client ID and secret into Vercel as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+12. Set `VITE_GOOGLE_AUTH_ENABLED=true`, `VITE_AUTH_ENABLED=true`, and `BETTER_AUTH_URL` to the same production origin used in Google Console.
+13. Redeploy after changing environment variables, then test Google sign-in with an account permitted by the consent-screen audience.
 
-The Google button asks Google to select an account. The app requests the basic `openid`, `email` and `profile` identity scopes; it does not request Gmail mailbox access.
+The origin and redirect URI must match the actual production domain exactly. If you later add a custom domain, add its origin and callback URI in Google Console and update `BETTER_AUTH_URL` in Vercel before testing it.
+
+## Environment variables
+
+See [`.env.example`](./.env.example) for a safe template. Never commit a real `.env` file. Variables prefixed with `VITE_` are included in the browser build and must never contain secrets. Keep OAuth client secrets, database URLs and `BETTER_AUTH_SECRET` server-side.
 
 ## Database migrations
 
-Migration files live in `migrations/`. The current migration runner:
+The canonical schema files are the root-level `migrations/*.sql` files. The migration runner:
 
-- creates `_migrations` to record completed files;
-- applies each pending root-level `.sql` file in its own transaction;
-- skips already-recorded migrations;
-- prefers `DIRECT_URL` and otherwise uses `DATABASE_URL`;
-- does not recursively apply files in subdirectories.
+- uses `DIRECT_URL` first, otherwise `DATABASE_URL`;
+- creates `_migrations` to record applied files;
+- applies each pending SQL file in its own transaction;
+- skips files already recorded;
+- does not recurse into subdirectories.
 
-The Vercel `npm run build` command currently runs `npm run db:migrate` after the Vite build. Use separate Neon branches/databases for Production and Preview environments if both deploy automatically. Review new migration SQL before deploying it. The existing migrations are additive table/index creation scripts; do not manually drop or reset a database to resolve a migration error.
+The build command does **not** run migrations. This prevents routine Preview/Production builds from silently changing a database. Run `npm run db:migrate` deliberately before deploying a schema change, using the correct Neon branch and a reviewed migration.
 
 ## Manual GitHub upload
 
-### Git command method (recommended)
+### Recommended: Git commands
 
-For an existing repository, clone it and switch to the intended branch first. Do not initialise a second Git repository inside an existing clone.
+For the existing repository:
 
 ```bash
-git clone https://github.com/shamiursunny/make-clone-saas.git
-cd make-clone-saas
-git switch sunnywork/deploy-neon-managed-auth
+git clone https://github.com/shamiursunny/sunnywork.git
+cd sunnywork
+git switch main
+git pull --ff-only origin main
 ```
 
-Extract the clean ZIP into this directory, preserving `.git`. Then:
+Extract the source ZIP into this directory, preserving the existing `.git` directory. Then review and push:
 
 ```bash
 git status --short
 git diff --check
 git add -A
 git status --short
-git commit -m "Update Sunnywork source and deployment documentation"
-git push origin sunnywork/deploy-neon-managed-auth
+git commit -m "Update Sunnywork"
+git push origin main
 ```
 
-If the branch does not exist yet, create it from the current default branch:
+Before committing, confirm that `.env`, credentials, database URLs, `node_modules`, `.vercel` and build output are not staged.
 
-```bash
-git fetch origin
-git switch -c sunnywork/deploy-neon-managed-auth origin/main
-```
+### GitHub website
 
-After extraction and review, commit and push as above.
+1. Open [the Sunnywork repository](https://github.com/shamiursunny/sunnywork).
+2. Select the intended branch using the branch selector.
+3. Choose **Add file → Upload files**.
+4. Extract the ZIP locally first; upload the extracted project files and folders, not the ZIP itself.
+5. Review the file list and confirm that no secrets or local generated files are included.
+6. Commit the upload to the intended branch. For substantial changes, use a feature branch and open a pull request into `main`.
 
-For a brand-new empty GitHub repository:
+Git commands are more reliable for large directory trees and preserve file structure.
 
-```bash
-git init -b main
-git add -A
-git status --short
-git commit -m "Initial Sunnywork source"
-git remote add origin https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPOSITORY.git
-git push -u origin main
-```
+## Post-deployment checks
 
-### GitHub website method
+After Vercel reports the deployment as **Ready**:
 
-1. Open your repository on GitHub and switch to the target branch using the branch selector.
-2. Choose **Add file → Upload files**.
-3. Extract the ZIP on your computer first. Upload the project files and folders, not the ZIP archive itself.
-4. Do not upload `.env`, `node_modules`, `.vercel`, build output, screenshots, database files or nested source archives.
-5. Review the changed-file list. Confirm no credentials or private connection strings appear.
-6. Enter a descriptive commit message and commit directly to the working branch, or create a pull request if that is your preferred review process.
+1. Open `https://YOUR-PRODUCTION-HOST/` and confirm the home page loads.
+2. Open `/api/health`; it should return JSON containing `{"ok":true}`.
+3. Open `/login` and confirm the Google button is visible.
+4. Test Google sign-in and verify that it returns to `/org`.
+5. Create an email/password account and sign in if you intend to offer that option.
+6. Confirm the app's data persists after a new session or a serverless function restart.
+7. Review Vercel Function logs and Neon query activity for errors.
 
-The Git command method is preferable for this project because it contains many files and nested folders.
+A successful build alone does not prove OAuth, database persistence, billing, external AI integrations or every application workflow works. Test the features you plan to expose before inviting users.
 
-## Verification and troubleshooting
+## Troubleshooting
 
-After deployment:
-
-1. Open `https://YOUR-VERCEL-HOST/login`.
-2. Create an email/password account, or use **Continue with Google**.
-3. Confirm successful sign-in redirects to `/org`.
-4. Open `https://YOUR-VERCEL-HOST/api/health` and confirm it returns a healthy response.
-5. Check Vercel function/build logs if authentication or database access fails.
-
-Common issues:
-
-- **Google `redirect_uri_mismatch`:** the Google Console callback must exactly match `BETTER_AUTH_URL` plus `/api/auth/callback/google`.
-- **Better Auth invalid origin:** `BETTER_AUTH_URL` must match the exact browser origin.
-- **Database tables missing:** ensure `DIRECT_URL` or `DATABASE_URL` is available to the Vercel build, then redeploy and inspect migration logs.
-- **Data disappears after restart:** the app is probably using its in-memory PGLite fallback. Configure Neon `DATABASE_URL`.
-- **Google login is disabled:** confirm `VITE_AUTH_ENABLED=true` is set for the deployment build and redeploy.
-- **X login fails on Vercel:** configure a production Grok broker client. The sandbox preview client is not valid for arbitrary Vercel callback URLs.
+- **Google `redirect_uri_mismatch`:** the Google Console redirect URI must exactly equal `BETTER_AUTH_URL` plus `/api/auth/callback/google`.
+- **Better Auth invalid origin:** `BETTER_AUTH_URL` must match the exact public origin, with no trailing slash.
+- **Google button missing:** set `VITE_GOOGLE_AUTH_ENABLED=true` and `VITE_AUTH_ENABLED=true` for Production, then redeploy.
+- **Database connection errors:** verify that `DATABASE_URL` is the Neon pooled URL for the intended branch/database/role and that the Neon project is active.
+- **Missing tables:** run `npm run db:migrate` with the direct URL for the same Neon database, then inspect the migration output.
+- **Data disappears after restart:** the app is probably using the PGLite fallback. Configure `DATABASE_URL` in the Production environment and redeploy.
+- **X sign-in fails:** production X login requires a registered Grok broker client and matching server credentials; sandbox credentials are not valid for an arbitrary Vercel domain.
+- **Preview login fails:** disable Preview auth until a separate Preview OAuth origin, secret and database have been configured.
 
 ## Ownership and third-party rights
 
-Original SUNNYWORK application materials are attributed to **Shamiur Rashid Sunny**, with the author website [shamiur.com](https://shamiur.com). The repository's proprietary licence is in [`LICENSE`](./LICENSE).
+Original SUNNYWORK application materials authored by **Shamiur Rashid Sunny** are proprietary to **Shamiur Rashid Sunny**. Author website: [https://shamiur.com](https://shamiur.com). See [LICENSE](./LICENSE).
 
-Third-party packages, fonts, icons, assets, services and any separately licensed materials remain subject to their own copyright notices and licence terms. The SUNNYWORK licence does not grant ownership of third-party materials or services. Review the relevant notices before redistributing a build.
+This proprietary notice does not claim ownership of third-party packages, fonts, icons, images, documentation, services or other materials. Those remain subject to their own copyright notices and licence terms. Review third-party notices before redistribution.
