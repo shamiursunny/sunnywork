@@ -63,7 +63,9 @@ The app uses OpenID Connect identity scopes (openid, email, profile), not Gmail 
 9. Add the Production environment variables before deploying.
 10. Deploy and inspect the full build log.
 
-### Required Production environment variables
+The existing Sunnywork Vercel project is already deployed. For automatic deployments on future GitHub pushes, open **Project → Settings → Git → Connect Git Repository**, select `shamiursunny/sunnywork`, and set `main` as the Production Branch. The current deployment was created directly from GitHub source; automatic Git integration is not connected until this step is completed.
+
+### Required for the base Production deployment
 
 | Name | Value |
 |---|---|
@@ -71,9 +73,16 @@ The app uses OpenID Connect identity scopes (openid, email, profile), not Gmail 
 | `BETTER_AUTH_URL` | Exact canonical public origin, no trailing slash |
 | `BETTER_AUTH_SECRET` | Fresh random secret, generated with `openssl rand -base64 32` |
 | `VITE_AUTH_ENABLED` | `true` |
+
+### Optional Google sign-in environment variables
+
+Add these only after creating the Google OAuth Web client:
+
+| Name | Value |
+|---|---|
 | `GOOGLE_CLIENT_ID` | Google OAuth Web client ID |
 | `GOOGLE_CLIENT_SECRET` | Google OAuth Web client secret |
-| `VITE_GOOGLE_AUTH_ENABLED` | `true` |
+| `VITE_GOOGLE_AUTH_ENABLED` | `true` (leave `false` until both server credentials are set) |
 
 Optional server keys: `POLLINATIONS_API_KEY`, `XAI_API_KEY`. Optional X sign-in requires `GROK_AUTH_CLIENT_ID`, `GROK_AUTH_CLIENT_SECRET`, optional `GROK_AUTH_ISSUER`, and build variable `VITE_GROK_AUTH_ENABLED=true`.
 
