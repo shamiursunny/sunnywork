@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { paddleCheckoutConfig, paddlePortal } from "@/lib/make/paddle-actions";
+import { paddleCheckoutConfig, paddlePortal } from "@/lib/make/paddle.server";
 
 type PaddleApi = {
   Environment: { set: (env: "sandbox" | "production") => void };

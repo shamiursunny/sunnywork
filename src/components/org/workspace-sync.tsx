@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { mergeSecrets, toAccountPayload, type AccountPayload } from "@/lib/make/account";
-import { loadAccount, saveAccount } from "@/lib/make/account.server";
+import { loadAccount, saveAccount } from "@/lib/make/account-actions";
 import { useMakeStore } from "@/lib/make/store";
 
 const WATCH = [
