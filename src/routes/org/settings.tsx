@@ -1,0 +1,196 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { toast } from "sonner";
+import { AccountMenu } from "@/components/org/account-menu";
+import { PaddleCheckoutButton, PaddlePortalButton } from "@/components/billing/paddle-checkout";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useCurrentUser } from "@/lib/auth/use-current-user";
+import { PLAN_LIMITS, toAccountPayload } from "@/lib/make/account";
+import { deleteAccountData } from "@/lib/make/account.server";
+import { useMakeStore } from "@/lib/make/store";
+import { formatNumber } from "@/lib/utils";
+
+export const Route = createFileRoute("/org/settings")({ component: SettingsPage });
+
+const ZONES = [
+  "UTC",
+  "America/New_York",
+  "America/Los_Angeles",
+  "Europe/London",
+  "Europe/Berlin",
+  "Asia/Dhaka",
+  "Asia/Singapore",
+  "Asia/Tokyo",
+];
+
+function SettingsPage() {
+  const orgName = useMakeStore((s) => s.orgName);
+  const timezone = useMakeStore((s) => s.timezone);
+  const setOrgName = useMakeStore((s) => s.setOrgName);
+  const setTimezone = useMakeStore((s) => s.setTimezone);
+  const creditsUsed = useMakeStore((s) => s.creditsUsed);
+  const creditsLimit = useMakeStore((s) => s.creditsLimit);
+  const plan = useMakeStore((s) => s.plan);
+  const cloudSavedAt = useMakeStore((s) => s.cloudSavedAt);
+  const limits = PLAN_LIMITS[plan] ?? PLAN_LIMITS.core;
+  const failureWebhook = useMakeStore((s) => s.failureWebhook);
+  const setFailureWebhook = useMakeStore((s) => s.setFailureWebhook);
+  const reset = useMakeStore((s) => s.reset);
+  const clearWorkspace = useMakeStore((s) => s.clearWorkspace);
+  const user = useCurrentUser();
+  const email = user?.primaryEmail ?? "";
+  const name = user?.displayName ?? email.split("@")[0] ?? "Account";
+
+  return (
+    <div className="flex-1 p-4 md:p-8">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="font-display text-2xl font-semibold tracking-tight">Profile & settings</h1>
+          <p className="mt-1 text-sm text-muted">Account, workspace, and plan.</p>
+        </div>
+        <AccountMenu />
+      </div>
+
+      <section className="mt-8 flex max-w-lg items-center gap-4 rounded-lg border border-border bg-surface p-6">
+        {user?.profileImageUrl ? (
+          <img src={user.profileImageUrl} alt="" className="size-14 rounded-full object-cover" />
+        ) : (
+          <span className="grid size-14 place-items-center rounded-full bg-primary/15 text-xl font-semibold text-primary">
+            {name.charAt(0).toUpperCase()}
+          </span>
+        )}
+        <div className="min-w-0">
+          <p className="truncate text-lg font-semibold">{name}</p>
+          <p className="truncate text-sm text-muted">{email || "No email on this session"}</p>
+          <p className="mt-1 text-[11px] uppercase tracking-wider text-subtle">Core plan</p>
+        </div>
+      </section>
+
+      <form
+        className="mt-6 max-w-lg space-y-5 rounded-lg border border-border bg-surface p-6"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const data = new FormData(e.currentTarget);
+          const next = String(data.get("org") ?? "").trim();
+          if (next) setOrgName(next);
+          setTimezone(String(data.get("tz") ?? "UTC"));
+          const hook = String(data.get("hook") ?? "").trim();
+          if (hook) {
+            try {
+              const url = new URL(hook);
+              if (url.protocol !== "https:") throw new Error("HTTPS required");
+            } catch {
+              toast.error("Failure alert must be an https URL");
+              return;
+            }
+          }
+          setFailureWebhook(hook);
+          toast.success("Profile saved");
+        }}
+      >
+        <label className="block text-sm font-medium">
+          Organization
+          <Input name="org" className="mt-1.5" defaultValue={orgName} required />
+        </label>
+        <label className="block text-sm font-medium">
+          Timezone
+          <select
+            name="tz"
+            defaultValue={timezone}
+            className="mt-1.5 h-10 w-full rounded-sm border border-border bg-surface px-3 text-sm"
+          >
+            {ZONES.map((z) => (
+              <option key={z} value={z}>
+                {z}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block text-sm font-medium">
+          Failure alert URL
+          <Input
+            name="hook"
+            className="mt-1.5"
+            defaultValue={failureWebhook}
+            placeholder="https://example.com/hooks/scenario-failed"
+          />
+          <span className="mt-1 block text-xs text-subtle">
+            On a failed run we POST JSON to this HTTPS address. Leave empty to only keep the error in History.
+          </span>
+        </label>
+        <div>
+          <p className="text-sm font-medium">Plan</p>
+          <p className="mt-1 text-sm text-muted">
+            {limits.label}. {formatNumber(limits.operations)} operations and {limits.scenarios} scenarios. Pro is billed
+            through Paddle. The plan changes only after Paddle sends a signed webhook. An admin suspension still blocks runs.
+            {cloudSavedAt ? ` Last saved ${cloudSavedAt.slice(0, 16).replace("T", " ")} UTC.` : ""}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <PaddleCheckoutButton label={plan === "pro" ? "Update payment" : "Upgrade to Pro"} />
+            <PaddlePortalButton />
+          </div>
+        </div>
+        <div>
+          <p className="text-sm font-medium">Operations this period</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums">
+            {formatNumber(creditsUsed)}
+            <span className="text-sm font-normal text-muted"> / {formatNumber(creditsLimit)}</span>
+          </p>
+        </div>
+        <Button type="submit">Save profile</Button>
+      </form>
+
+      <div className="mt-6 flex max-w-lg flex-col gap-2">
+        <Button
+          variant="secondary"
+          onClick={() => {
+            const state = useMakeStore.getState();
+            const file = {
+              ...toAccountPayload(state),
+              connections: state.connections,
+              agents: state.agents,
+            };
+            const blob = new Blob([JSON.stringify(file, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "workspace.json";
+            a.click();
+            URL.revokeObjectURL(url);
+            toast.message("Workspace file downloaded. It includes API keys stored in this browser.");
+          }}
+        >
+          Download a copy
+        </Button>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            if (!window.confirm("Replace this workspace with the sample scenarios?")) return;
+            reset();
+            toast.success("Workspace restored to the sample scenarios");
+          }}
+        >
+          Reset sample workspace
+        </Button>
+        <Button
+          variant="danger"
+          onClick={() => {
+            if (!window.confirm("Erase every scenario, connection, and saved copy for this account? This cannot be undone.")) return;
+            void deleteAccountData()
+              .then((res) => {
+                if (!res.ok) {
+                  toast.error("The saved copy could not be erased");
+                  return;
+                }
+                clearWorkspace();
+                toast.success("Workspace erased");
+              })
+              .catch(() => toast.error("The saved copy could not be erased"));
+          }}
+        >
+          Erase workspace
+        </Button>
+      </div>
+    </div>
+  );
+}
