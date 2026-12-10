@@ -1,10 +1,12 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { isAdminEmail, PLAN_PRICE_CENTS } from "@/lib/make/admin";
-import { adminAddInvoice, adminDesk, adminUpdateClient } from "@/lib/make/admin-functions";
+import { PLAN_PRICE_CENTS } from "@/lib/make/admin";
+import { adminAddInvoice, adminDesk, adminGrantAccess, adminRevokeAccess, adminUpdateClient } from "@/lib/make/admin-functions";
+import { adminAuditLog } from "@/lib/make/audit-actions";
+import { useAdminAccess } from "@/lib/make/use-admin-access";
 import type { PlanId } from "@/lib/make/account";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { formatNumber } from "@/lib/utils";
@@ -26,6 +28,7 @@ type Client = {
   operationsLimit: number;
   updatedAt: string;
   paddleStatus: string;
+  adminAccess: boolean;
 };
 
 type Invoice = {
@@ -39,15 +42,19 @@ type Invoice = {
   createdAt: string;
 };
 
-type Desk = { clients: Client[]; invoices: Invoice[]; listedMonthlyCents: number };
+type Grant = { email: string; userId: string | null; grantedBy: string; createdAt: string };
+
+type Desk = { clients: Client[]; invoices: Invoice[]; grants: Grant[]; listedMonthlyCents: number };
 
 function money(cents: number) {
   return `$${(cents / 100).toFixed(2)}`;
 }
 
 function AdminPage() {
-  const { user, isPending } = useCurrentUserState();
-  const allowed = isAdminEmail(user?.primaryEmail);
+  const { isPending } = useCurrentUserState();
+  const { isAdmin: allowed, isSuperAdmin, checking } = useAdminAccess();
+  const [grantEmail, setGrantEmail] = useState("");
+  const [auditEntries, setAuditEntries] = useState<{ id: string; actorEmail: string; action: string; target: string; detail: string; createdAt: string }[]>([]);
   const [desk, setDesk] = useState<Desk | null>(null);
   const [error, setError] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -73,6 +80,15 @@ function AdminPage() {
     }).catch(() => setError("Could not load clients."));
   }, [allowed]);
 
+  useEffect(() => {
+    if (!allowed) return;
+    void adminAuditLog()
+      .then((res) => {
+        if (res.ok) setAuditEntries(res.entries);
+      })
+      .catch(() => {});
+  }, [allowed]);
+
   const selected = desk?.clients.find((client) => client.id === selectedId) ?? null;
 
   useEffect(() => {
@@ -87,18 +103,8 @@ function AdminPage() {
     setDesk(next);
   }
 
-  if (isPending) return <div className="p-8 text-sm text-muted">Loading session…</div>;
-  if (!allowed) {
-    return (
-      <div className="p-4 md:p-8">
-        <h1 className="font-display text-2xl font-semibold tracking-tight">Admin</h1>
-        <p className="mt-2 max-w-xl text-sm text-muted">
-          Clients and billing are limited to the signed-in account shamiur.sunny@gmail.com. This session is{" "}
-          {user?.primaryEmail || "not signed in with an email"}.
-        </p>
-      </div>
-    );
-  }
+  if (isPending || checking) return <div className="p-8 text-sm text-muted">Loading session…</div>;
+  if (!allowed) return <Navigate to="/org" />;
 
   const openCents = (desk?.invoices ?? []).filter((row) => row.status === "open").reduce((sum, row) => sum + row.amountCents, 0);
 
@@ -126,6 +132,99 @@ function AdminPage() {
           <p className="mt-1 font-display text-2xl font-semibold">{money(openCents)}</p>
         </div>
       </div>
+
+      {isSuperAdmin ? (
+        <section className="mt-8 rounded-lg border border-border bg-surface p-4">
+          <h2 className="font-medium">Admin dashboard access</h2>
+          <p className="mt-1 text-sm text-muted">
+            Only the super admin account (shamiur.sunny@gmail.com) can grant or revoke admin access. A granted account
+            can use this dashboard and payment settings, but cannot grant access to anyone else.
+          </p>
+          <form
+            className="mt-3 flex flex-wrap gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setBusy(true);
+              void adminGrantAccess({ data: { email: grantEmail } }).then((res) => {
+                setBusy(false);
+                if (!res.ok) {
+                  toast.error(res.error);
+                  return;
+                }
+                setDesk((prev) => (prev ? { ...prev, grants: res.grants } : prev));
+                setGrantEmail("");
+                toast.success("Admin access granted");
+              }).catch(() => {
+                setBusy(false);
+                toast.error("Could not grant admin access.");
+              });
+            }}
+          >
+            <Input
+              value={grantEmail}
+              onChange={(event) => setGrantEmail(event.target.value)}
+              placeholder="Email to grant admin access"
+              aria-label="Email to grant admin access"
+              className="max-w-xs flex-1"
+            />
+            <Button type="submit" disabled={busy || !grantEmail.trim()}>
+              Grant admin access
+            </Button>
+          </form>
+          <ul className="mt-3 space-y-2">
+            {(desk?.grants ?? []).map((grant) => (
+              <li key={grant.email} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border px-3 py-2 text-sm">
+                <span>
+                  {grant.email}
+                  <span className="text-subtle"> · granted by {grant.grantedBy}</span>
+                </span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => {
+                    setBusy(true);
+                    void adminRevokeAccess({ data: { email: grant.email } }).then((res) => {
+                      setBusy(false);
+                      if (!res.ok) {
+                        toast.error(res.error);
+                        return;
+                      }
+                      setDesk((prev) => (prev ? { ...prev, grants: res.grants } : prev));
+                      toast.success("Admin access revoked");
+                    }).catch(() => {
+                      setBusy(false);
+                      toast.error("Could not revoke admin access.");
+                    });
+                  }}
+                >
+                  Revoke
+                </Button>
+              </li>
+            ))}
+            {desk && desk.grants.length === 0 ? <li className="text-sm text-muted">No granted admins. Only the super admin account has access.</li> : null}
+          </ul>
+        </section>
+      ) : null}
+
+      <section className="mt-8 rounded-lg border border-border bg-surface p-4">
+        <h2 className="font-medium">Audit log</h2>
+        <p className="mt-1 text-sm text-muted">Latest admin, payment, API key, and webhook events across all accounts.</p>
+        {auditEntries.length === 0 ? (
+          <p className="mt-3 text-sm text-muted">No recorded events yet.</p>
+        ) : (
+          <ul className="mt-3 space-y-2">
+            {auditEntries.map((entry) => (
+              <li key={entry.id} className="text-sm">
+                <span className="font-medium">{entry.action}</span>{" "}
+                <span className="text-muted">
+                  by {entry.actorEmail || "system"} · {entry.target} {entry.detail} · {entry.createdAt.slice(0, 16).replace("T", " ")}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="overflow-x-auto rounded-lg border border-border">
@@ -175,6 +274,7 @@ function AdminPage() {
               <p className="font-medium">{selected.name}</p>
               <p className="text-xs text-subtle">{selected.email}</p>
               {selected.paddleStatus ? <p className="mt-1 text-xs text-muted">Paddle: {selected.paddleStatus}</p> : null}
+              {selected.adminAccess ? <p className="mt-1 text-xs text-muted">Admin dashboard access: granted</p> : null}
             </div>
             <label className="block text-sm">
               Company

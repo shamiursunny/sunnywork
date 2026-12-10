@@ -155,7 +155,7 @@ try {
     process.stdout.write(JSON.stringify({ ok: true, action, url: here.href, query: String(input.query || "").slice(0, 180), results }));
   } else if (action === "scrape") {
     const selector = String(input.selector || "").trim().slice(0, 120);
-    if (selector && !/^[A-Za-z0-9_.:#\[\]="'\s>,+~|()*-]+$/.test(selector)) {
+    if (selector && !/^[A-Za-z0-9_.:#[]\]="'\s>,+~|()*-]+$/.test(selector)) {
       throw new Error("That selector is not allowed");
     }
     const matches = selector

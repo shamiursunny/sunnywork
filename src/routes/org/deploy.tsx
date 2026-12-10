@@ -1,19 +1,24 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { listCloudProjects, redeployCloud } from "@/lib/make/server-fns";
+import { useAdminAccess } from "@/lib/make/use-admin-access";
 
 export const Route = createFileRoute("/org/deploy")({ component: DeployPage });
 
 type Project = { id: string; name: string; framework: string; updatedAt: number };
 
 function DeployPage() {
+  const { isAdmin, checking } = useAdminAccess();
   const [token, setToken] = useState("");
   const [projects, setProjects] = useState<Project[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [result, setResult] = useState("");
+
+  if (checking) return <div className="flex-1 p-8 text-sm text-muted">Loading session…</div>;
+  if (!isAdmin) return <Navigate to="/org" />;
 
   return (
     <div className="flex-1 p-4 md:p-8">

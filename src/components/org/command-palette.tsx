@@ -1,7 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { useCurrentUserState } from "@/lib/auth/use-current-user";
-import { isAdminEmail } from "@/lib/make/admin";
+import { useAdminAccess } from "@/lib/make/use-admin-access";
 import { useMakeStore } from "@/lib/make/store";
 
 const PAGES = [
@@ -10,7 +9,6 @@ const PAGES = [
   { to: "/org/datastores", label: "Data stores" },
   { to: "/org/history", label: "History" },
   { to: "/org/analytics", label: "Analytics" },
-  { to: "/org/rollout", label: "Rollout" },
   { to: "/org/settings", label: "Profile & settings" },
 ];
 
@@ -19,7 +17,7 @@ export function CommandPalette() {
   const [q, setQ] = useState("");
   const navigate = useNavigate();
   const scenarios = useMakeStore((s) => s.scenarios);
-  const { user } = useCurrentUserState();
+  const { isAdmin } = useAdminAccess();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -37,12 +35,12 @@ export function CommandPalette() {
     const s = q.trim().toLowerCase();
     const list = [
       ...PAGES,
-      ...(isAdminEmail(user?.primaryEmail) ? [{ to: "/org/admin", label: "Admin" }] : []),
+      ...(isAdmin ? [{ to: "/org/admin", label: "Admin" }] : []),
       ...scenarios.map((sc) => ({ to: `/org/scenarios/${sc.id}`, label: sc.name })),
     ];
     if (!s) return list.slice(0, 12);
     return list.filter((i) => i.label.toLowerCase().includes(s)).slice(0, 12);
-  }, [q, scenarios, user?.primaryEmail]);
+  }, [q, scenarios, isAdmin]);
 
   if (!open) return null;
 

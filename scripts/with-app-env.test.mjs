@@ -11,6 +11,7 @@ import {
   parseAppEnv,
   projectRoot,
   readAppEnv,
+  resolveChildCommand,
 } from "./with-app-env.mjs";
 
 const execFileAsync = promisify(execFile);
@@ -125,4 +126,22 @@ test("the CLI still runs when invoked through a symlinked path", async () => {
     PRINT_FLAG,
   ]);
   assert.equal(stdout, "undefined");
+});
+
+test("on win32, vite resolves to node + the vite.js entry point", () => {
+  const resolved = resolveChildCommand("vite", ["dev", "--port", "8080"], { platform: "win32", root: projectRoot() });
+  assert.equal(resolved.command, process.execPath);
+  assert.match(resolved.args[0], /node_modules[\\/]vite[\\/]bin[\\/]vite\.js$/);
+  assert.deepEqual(resolved.args.slice(1), ["dev", "--port", "8080"]);
+});
+
+test("non-win32 platforms and other commands pass through untouched", () => {
+  assert.deepEqual(resolveChildCommand("vite", ["dev"], { platform: "linux", root: projectRoot() }), {
+    command: "vite",
+    args: ["dev"],
+  });
+  assert.deepEqual(resolveChildCommand("node", ["x.js"], { platform: "win32", root: projectRoot() }), {
+    command: "node",
+    args: ["x.js"],
+  });
 });

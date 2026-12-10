@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { UserAvatar } from "@/lib/auth/gates";
 import { signOut } from "@/lib/auth/client";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { cn } from "@/lib/utils";
@@ -28,7 +29,6 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
 
   if (!user) return null;
   const label = user.displayName ?? user.primaryEmail ?? "Account";
-  const initial = label.charAt(0).toUpperCase();
 
   return (
     <div ref={root} className="relative">
@@ -42,13 +42,12 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
-        {user.profileImageUrl ? (
-          <img src={user.profileImageUrl} alt="" className="size-8 shrink-0 rounded-full object-cover" />
-        ) : (
-          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/15 text-sm font-semibold text-primary">
-            {initial}
-          </span>
-        )}
+        <UserAvatar
+          imageUrl={user.profileImageUrl}
+          label={label}
+          imgClassName="size-8 shrink-0 rounded-full object-cover"
+          fallbackClassName="grid size-8 shrink-0 place-items-center rounded-full bg-primary/15 text-sm font-semibold text-primary"
+        />
         {compact ? null : (
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-medium">{label}</span>

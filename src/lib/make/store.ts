@@ -15,6 +15,7 @@ import {
   emptyWorkspace,
 } from "./seed";
 import { PLAN_LIMITS, type PlanId } from "./account";
+import { isScheduleDue } from "./schedule";
 import { notifyFailure } from "./server-fns";
 import { scenarioFromExport } from "./scenario-transfer";
 import { TEMPLATES } from "./templates";
@@ -51,10 +52,13 @@ type MakeState = {
   billingStatus: "active" | "suspended";
   touchedAt: string;
   cloudSavedAt: string;
+  cacheOwnerId: string;
   failureWebhook: string;
   setFailureWebhook: (url: string) => void;
   hydrated: boolean;
   setHydrated: (v: boolean) => void;
+  tagCacheOwner: (userId: string) => void;
+  resetForUser: (userId: string) => void;
   setOrgName: (name: string) => void;
   setTimezone: (tz: string) => void;
   createScenario: (partial?: Partial<Scenario>) => Scenario | null;
@@ -136,6 +140,7 @@ const initial = {
   billingStatus: "active" as const,
   touchedAt: "",
   cloudSavedAt: "",
+  cacheOwnerId: "",
   failureWebhook: "",
 };
 
@@ -191,6 +196,24 @@ export const useMakeStore = create<MakeState>()(
       ...initial,
       hydrated: false,
       setHydrated: (v) => set({ hydrated: v }),
+      tagCacheOwner: (userId) => {
+        if (get().cacheOwnerId !== userId) set({ cacheOwnerId: userId });
+      },
+      resetForUser: (userId) => {
+        if (persistTimer) {
+          clearTimeout(persistTimer);
+          persistTimer = undefined;
+        }
+        persistPending = null;
+        if (typeof localStorage !== "undefined") {
+          try {
+            localStorage.removeItem("make-handoff-v1");
+          } catch {
+            /* ignore */
+          }
+        }
+        set({ ...initial, workspace: seedWorkspace(), hydrated: true, cacheOwnerId: userId });
+      },
       setOrgName: (name) => set({ orgName: name }),
       setTimezone: (tz) => set({ timezone: tz }),
       setFailureWebhook: (url) => set({ failureWebhook: url.trim() }),
@@ -637,20 +660,7 @@ export const useMakeStore = create<MakeState>()(
           if (last === 0) {
             return { ...sc, lastScheduledAt: now.toISOString() };
           }
-          let should = false;
-          if (sch.type === "interval") {
-            const minutes = Math.max(1, Number(sch.minutes) || 15);
-            should = now.getTime() - last >= minutes * 60_000;
-          } else if (sch.type === "daily") {
-            const hour = Math.min(23, Math.max(0, Math.floor(Number(sch.hour)) || 0));
-            const lastDay = new Date(last).toDateString();
-            should = now.getHours() === hour && now.toDateString() !== lastDay;
-          } else if (sch.type === "weekly") {
-            const weekday = Math.min(6, Math.max(0, Math.floor(Number(sch.weekday)) || 0));
-            const hour = Math.min(23, Math.max(0, Math.floor(Number(sch.hour)) || 0));
-            should = now.getDay() === weekday && now.getHours() === hour && new Date(last).toDateString() !== now.toDateString();
-          }
-          if (!should) return sc;
+          if (!isScheduleDue(sch, sc.lastScheduledAt, now)) return sc;
           due.push(sc.id);
           return { ...sc, lastScheduledAt: now.toISOString() };
         });
@@ -662,7 +672,7 @@ export const useMakeStore = create<MakeState>()(
           await get().run(sid);
         }
       },
-      reset: () => set({ ...initial, workspace: seedWorkspace(), hydrated: true }),
+      reset: () => set((s) => ({ ...initial, workspace: seedWorkspace(), hydrated: true, cacheOwnerId: s.cacheOwnerId })),
       clearWorkspace: () =>
         set((s) => ({
           scenarios: [],
@@ -702,6 +712,7 @@ export const useMakeStore = create<MakeState>()(
         creditsPeriod: s.creditsPeriod,
         creditsLimit: s.creditsLimit,
         touchedAt: s.touchedAt,
+        cacheOwnerId: s.cacheOwnerId,
         failureWebhook: s.failureWebhook,
       }),
       onRehydrateStorage: () => (state) => {

@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { authMiddleware } from "@/lib/auth/middleware";
 import { PLAN_LIMITS, planId, type PlanId } from "@/lib/make/account";
-import { ADMIN_EMAIL, PLAN_PRICE_CENTS } from "@/lib/make/admin";
+import { PLAN_PRICE_CENTS } from "@/lib/make/admin";
 
 type ClientRow = {
   id: string;
@@ -17,6 +17,7 @@ type ClientRow = {
   operationsLimit: number;
   updatedAt: string;
   paddleStatus: string;
+  adminAccess: boolean;
 };
 
 type InvoiceRow = {
@@ -35,11 +36,28 @@ function denied() {
 }
 
 async function callerIsAdmin(userId: string): Promise<boolean> {
-  const { getSql } = await import("@/lib/db");
-  const sql = await getSql();
-  const rows = await sql<{ email: string }>`select email from "user" where id = ${userId}`;
-  return (rows[0]?.email || "").trim().toLowerCase() === ADMIN_EMAIL;
+  const { callerIsAdmin: check } = await import("@/lib/make/admin-access.server");
+  return check(userId);
 }
+
+async function callerIsSuperAdmin(userId: string): Promise<boolean> {
+  const { callerIsSuperAdmin: check } = await import("@/lib/make/admin-access.server");
+  return check(userId);
+}
+
+async function recordAdminAudit(userId: string, action: string, target: string, detail = ""): Promise<void> {
+  const { getSql } = await import("@/lib/db");
+  const { recordAudit } = await import("@/lib/make/audit.server");
+  await recordAudit(await getSql(), userId, action, target, detail);
+}
+
+async function grantsFor(userId: string) {
+  if (!(await callerIsSuperAdmin(userId))) return [];
+  const { listAdminGrants } = await import("@/lib/make/admin-access.server");
+  return listAdminGrants();
+}
+
+
 
 function counts(payload: string): { scenarios: number; operationsUsed: number } {
   try {
@@ -68,15 +86,18 @@ async function snapshot(): Promise<{ clients: ClientRow[]; invoices: InvoiceRow[
     company: string | null;
     note: string | null;
     paddle_status: string | null;
+    admin_access: boolean | null;
   }>`
     select u.id, u.name, u.email, u."createdAt" as created_at,
            s.plan, s.payload, s.updated_at,
            c.status, c.company, c.note,
-           p.status as paddle_status
+           p.status as paddle_status,
+           (g.email is not null) as admin_access
     from "user" u
     left join workspace_snapshots s on s.user_id = u.id
     left join client_accounts c on c.user_id = u.id
     left join paddle_subscriptions p on p.user_id = u.id
+    left join admin_grants g on g.email = lower(u.email) and g.revoked_at is null
     order by u."createdAt" desc
     limit 200
   `;
@@ -115,6 +136,7 @@ async function snapshot(): Promise<{ clients: ClientRow[]; invoices: InvoiceRow[
         operationsLimit: PLAN_LIMITS[plan].operations,
         updatedAt: row.updated_at ? String(row.updated_at) : "",
         paddleStatus: row.paddle_status || "",
+        adminAccess: row.admin_access === true,
       };
     }),
     invoices: invoices.map((row) => ({
@@ -137,11 +159,52 @@ export const adminDesk = createServerFn({ method: "GET" })
     if (!(await callerIsAdmin(userId))) return denied();
     const data = await snapshot();
     const listed = data.clients.filter((client) => client.status === "active" && client.plan === "pro").length;
+    const grants = await grantsFor(userId);
     return {
       ok: true as const,
       ...data,
+      grants,
       listedMonthlyCents: listed * PLAN_PRICE_CENTS.pro,
     };
+  });
+
+export const getMyAdminAccess = createServerFn({ method: "GET" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => {
+    const userId = (context as { userId: string }).userId;
+    const isSuperAdmin = await callerIsSuperAdmin(userId);
+    return { isSuperAdmin, isAdmin: isSuperAdmin || (await callerIsAdmin(userId)) };
+  });
+
+export const adminGrantAccess = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { email: string }) => input)
+  .handler(async ({ context, data }) => {
+    const userId = (context as { userId: string }).userId;
+    if (!(await callerIsSuperAdmin(userId))) {
+      return { ok: false as const, error: "Only the super admin account can grant admin access." };
+    }
+    const access = await import("@/lib/make/admin-access.server");
+    const grantedBy = (await access.userEmailById(userId)) || "";
+    const result = await access.grantAdminAccess(grantedBy, data.email);
+    if (!result.ok) return result;
+    await recordAdminAudit(userId, "admin.grant", data.email);
+    return { ok: true as const, grants: await access.listAdminGrants() };
+  });
+
+export const adminRevokeAccess = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { email: string }) => input)
+  .handler(async ({ context, data }) => {
+    const userId = (context as { userId: string }).userId;
+    if (!(await callerIsSuperAdmin(userId))) {
+      return { ok: false as const, error: "Only the super admin account can revoke admin access." };
+    }
+    const access = await import("@/lib/make/admin-access.server");
+    const result = await access.revokeAdminAccess(data.email);
+    if (!result.ok) return result;
+    await recordAdminAudit(userId, "admin.revoke", data.email);
+    return { ok: true as const, grants: await access.listAdminGrants() };
   });
 
 export const adminUpdateClient = createServerFn({ method: "POST" })
@@ -173,9 +236,10 @@ export const adminUpdateClient = createServerFn({ method: "POST" })
         note = excluded.note,
         updated_at = now()
     `;
+    await recordAdminAudit(userId, "admin.client_update", data.userId, `${plan}/${status}`);
     const fresh = await snapshot();
     const listed = fresh.clients.filter((client) => client.status === "active" && client.plan === "pro").length;
-    return { ok: true as const, ...fresh, listedMonthlyCents: listed * PLAN_PRICE_CENTS.pro };
+    return { ok: true as const, ...fresh, grants: await grantsFor(userId), listedMonthlyCents: listed * PLAN_PRICE_CENTS.pro };
   });
 
 export const adminAddInvoice = createServerFn({ method: "POST" })
@@ -201,7 +265,8 @@ export const adminAddInvoice = createServerFn({ method: "POST" })
       insert into billing_invoices (id, user_id, amount_cents, status, period, note)
       values (${id}, ${data.userId}, ${amount}, ${status}, ${data.period}, ${data.note.trim().slice(0, 500)})
     `;
+    await recordAdminAudit(userId, "admin.invoice_add", data.userId, `${status} ${data.period}`);
     const fresh = await snapshot();
     const listed = fresh.clients.filter((client) => client.status === "active" && client.plan === "pro").length;
-    return { ok: true as const, ...fresh, listedMonthlyCents: listed * PLAN_PRICE_CENTS.pro };
+    return { ok: true as const, ...fresh, grants: await grantsFor(userId), listedMonthlyCents: listed * PLAN_PRICE_CENTS.pro };
   });

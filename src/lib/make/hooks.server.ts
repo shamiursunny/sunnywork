@@ -100,6 +100,8 @@ async function runHook(
   await sql`
     update workspace_snapshots set payload = ${JSON.stringify(next)}, updated_at = now() where user_id = ${userId}
   `;
+  const { recordAudit } = await import("./audit.server");
+  await recordAudit(sql, userId, "webhook.received", hook.id, hook.name);
   return Response.json({
     ok: result.execution.status === "success",
     status: result.execution.status,

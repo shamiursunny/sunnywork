@@ -13,6 +13,13 @@ function overLimit(context: unknown, bucket: string, limit: number): { ok: false
   return null;
 }
 
+async function callerIsAdmin(context: unknown): Promise<boolean> {
+  const userId = (context as { userId?: string }).userId;
+  if (!userId) return false;
+  const { callerIsAdmin: check } = await import("@/lib/make/admin-access.server");
+  return check(userId);
+}
+
 const HOP_HEADERS = new Set([
   "host",
   "connection",
@@ -417,6 +424,7 @@ export const listCloudProjects = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const limited = overLimit(context, "cloud", 10);
     if (limited) return limited;
+    if (!(await callerIsAdmin(context))) return { ok: false as const, error: "Cloud tools are limited to the SUNNYWORK admin account." };
     const token = data.token.trim();
     if (token.length < 20) return { ok: false as const, error: "Paste a Vercel access token. It is not saved." };
     try {
@@ -449,6 +457,7 @@ export const redeployCloud = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const limited = overLimit(context, "deploy", 5);
     if (limited) return limited;
+    if (!(await callerIsAdmin(context))) return { ok: false as const, error: "Cloud tools are limited to the SUNNYWORK admin account." };
     const token = data.token.trim();
     if (token.length < 20) return { ok: false as const, error: "Paste a Vercel access token. It is not saved." };
     try {

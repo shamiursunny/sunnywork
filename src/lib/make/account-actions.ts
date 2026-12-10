@@ -66,5 +66,7 @@ export const deleteAccountData = createServerFn({ method: "POST" })
     const sql = await getSql();
     const userId = (context as { userId: string }).userId;
     await sql`delete from workspace_snapshots where user_id = ${userId}`;
+    const { recordAudit } = await import("./audit.server");
+    await recordAudit(sql, userId, "account.data_erased");
     return { ok: true as const };
   });

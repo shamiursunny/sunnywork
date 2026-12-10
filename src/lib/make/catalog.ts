@@ -450,6 +450,32 @@ export const APPS: AppDef[] = [
       sample: { deleted: true },
     },
   ]),
+  app("knowledge", "Knowledge", "#7C3AED", "ai", "Index documents into a data store and retrieve the relevant chunks.", [
+    {
+      id: "index",
+      name: "Index document",
+      kind: "action",
+      description: "Split text into chunks and store them in a data store for retrieval.",
+      fields: [
+        text("store", "Data store", { required: true, default: "knowledge" }),
+        area("text", "Text", { required: true }),
+        num("chunkSize", "Chunk size", { default: 800 }),
+      ],
+      sample: { stored: true, chunks: 3, store: "knowledge" },
+    },
+    {
+      id: "retrieve",
+      name: "Search knowledge",
+      kind: "search",
+      description: "Retrieve the chunks most relevant to a query from a data store.",
+      fields: [
+        text("store", "Data store", { required: true, default: "knowledge" }),
+        area("query", "Query", { required: true }),
+        num("limit", "Max results", { default: 3 }),
+      ],
+      sample: { count: 2, results: [{ text: "Relevant chunk", score: 0.82 }] },
+    },
+  ]),
   app("grok", "Maia", "#c05600", "ai", "This platform’s agent for text and classification. No API key.", [
     {
       id: "complete",
@@ -482,6 +508,17 @@ export const APPS: AppDef[] = [
         area("schema", "Fields to extract", { default: "name, email, company, intent" }),
       ],
       sample: { name: "Ada", email: "ada@example.com", company: "Analytical", intent: "demo" },
+    },
+    {
+      id: "evaluate",
+      name: "Evaluate output",
+      kind: "action",
+      description: "Score text or JSON against contains, regex, required-key, and length checks.",
+      fields: [
+        area("value", "Value", { placeholder: "Leave empty to evaluate the incoming bundle" }),
+        area("checks", "Checks (JSON)", { required: true, default: '{"contains":"","minLength":1}' }),
+      ],
+      sample: { pass: true, score: 1, checks: [{ name: 'contains "ready"', pass: true }] },
     },
   ]),
   app("openai", "OpenAI", "#10A37F", "ai", "Chat completions via your OpenAI API key and endpoint.", [

@@ -21,7 +21,6 @@ import { Input, Textarea } from "@/components/ui/input";
 import { AccountMenu } from "@/components/org/account-menu";
 import { MobileMenuButton } from "@/components/org/shell";
 import { getModule } from "@/lib/make/catalog";
-import { explainRun } from "@/lib/make/explain";
 import { uid } from "@/lib/make/ids";
 import { autoAlign, cloneModule, snapshotEdges, snapshotModules, snapshotNotes } from "@/lib/make/layout";
 import { useMakeStore } from "@/lib/make/store";

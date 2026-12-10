@@ -10,6 +10,7 @@ import {
   parseJsonLoose,
 } from "./mapper";
 import { getPath } from "./values";
+import { chunkText, evaluateOutput, searchChunks } from "./knowledge";
 import type {
   Agent,
   Bundle,
@@ -542,6 +543,31 @@ async function executeModule(
         operations: 1,
       };
     }
+    case "knowledge:index": {
+      const store = ensureStore(ctx.stores, asString(p.store || "knowledge"));
+      const chunks = chunkText(asString(p.text), asNumber(p.chunkSize, 800));
+      for (const chunk of chunks) {
+        store.records.push({ chunk, _id: uid("rec"), _at: now } as Record<string, unknown>);
+      }
+      if (chunks.length) store.keys = Array.from(new Set([...store.keys, "chunk"]));
+      return { bundles: [{ stored: true, chunks: chunks.length, store: store.name }], operations: 1 };
+    }
+    case "knowledge:retrieve": {
+      const store = ensureStore(ctx.stores, asString(p.store || "knowledge"));
+      const docs = store.records.map((record) => {
+        const preferred = record.chunk ?? record.text ?? record.value;
+        if (typeof preferred === "string" && preferred.trim()) return preferred;
+        const clean: Record<string, unknown> = { ...record };
+        delete clean._id;
+        delete clean._at;
+        return JSON.stringify(clean);
+      });
+      const hits = searchChunks(asString(p.query), docs, asNumber(p.limit, 3));
+      return {
+        bundles: [{ count: hits.length, query: asString(p.query), results: hits.map((hit) => ({ text: hit.text, score: hit.score })) }],
+        operations: 1,
+      };
+    }
     case "datastore:update": {
       const store = ensureStore(ctx.stores, asString(p.store || "leads"));
       const index = asNumber(p.index, 0);
@@ -604,6 +630,11 @@ async function executeModule(
         out.push(asRecord(text.replace(/```json|```/g, "")));
       }
       return { bundles: out, operations: out.length };
+    }
+    case "grok:evaluate": {
+      const value = p.value !== undefined && p.value !== "" ? p.value : (first.text ?? first);
+      const result = evaluateOutput(value, p.checks);
+      return { bundles: [{ ...result, text: typeof value === "string" ? value : JSON.stringify(value ?? "") }], operations: 1 };
     }
     case "slack:send":
       for (const b of incoming.length ? incoming : [{}]) {

@@ -3,12 +3,11 @@ import {
   Activity,
   BarChart3,
   Bot,
-  ClipboardCheck,
   Cloud,
   Database,
   Grid3x3,
-  KeyRound,
   LayoutList,
+  KeyRound,
   Menu,
   Settings,
   Shield,
@@ -26,7 +25,7 @@ import { CommandPalette } from "@/components/org/command-palette";
 import { ScenarioScheduler } from "@/components/org/scheduler";
 import { RedirectToSignIn } from "@/lib/auth/gates";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
-import { isAdminEmail } from "@/lib/make/admin";
+import { useAdminAccess } from "@/lib/make/use-admin-access";
 import { useMakeStore } from "@/lib/make/store";
 import { cn, formatNumber } from "@/lib/utils";
 
@@ -38,10 +37,8 @@ const NAV = [
   { to: "/org/webhooks", label: "Webhooks", icon: Webhook },
   { to: "/org/datastores", label: "Data stores", icon: Database },
   { to: "/org/agents", label: "Agents", icon: Bot },
-  { to: "/org/deploy", label: "Cloud", icon: Cloud },
   { to: "/org/history", label: "History", icon: Activity },
   { to: "/org/analytics", label: "Analytics", icon: BarChart3 },
-  { to: "/org/rollout", label: "Rollout", icon: ClipboardCheck },
   { to: "/org/keys", label: "Keys", icon: KeyRound },
   { to: "/org/settings", label: "Settings", icon: Settings },
 ];
@@ -60,10 +57,14 @@ function SideNav({ pathname, onNavigate }: { pathname: string; onNavigate?: () =
   const creditsLimit = useMakeStore((s) => s.creditsLimit);
   const orgName = useMakeStore((s) => s.orgName);
   const billingStatus = useMakeStore((s) => s.billingStatus);
-  const { user } = useCurrentUserState();
-  const items = isAdminEmail(user?.primaryEmail)
-    ? [...NAV, { to: "/org/admin", label: "Admin", icon: Shield }]
-    : NAV;
+  const { isAdmin } = useAdminAccess();
+  const items = (() => {
+    if (!isAdmin) return NAV;
+    const withCloud = [...NAV];
+    const historyAt = withCloud.findIndex((item) => item.to === "/org/history");
+    withCloud.splice(historyAt === -1 ? withCloud.length : historyAt, 0, { to: "/org/deploy", label: "Cloud", icon: Cloud });
+    return [...withCloud, { to: "/org/admin", label: "Admin", icon: Shield }];
+  })();
   return (
     <>
       <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border px-4">

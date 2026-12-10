@@ -45,6 +45,42 @@ export function RedirectToSignIn({ to = SIGN_IN_PATH }: { to?: string }) {
 }
 
 /**
+ * Profile photo with initials fallback. Google (`lh3.googleusercontent.com`)
+ * photo URLs reject requests carrying a Referer header (403), so the img uses
+ * `referrerPolicy="no-referrer"`; if the photo still fails to load, the
+ * initials chip renders instead of a broken image.
+ */
+export function UserAvatar({
+  imageUrl,
+  label,
+  imgClassName,
+  fallbackClassName,
+}: {
+  imageUrl: string | null;
+  label: string;
+  imgClassName: string;
+  fallbackClassName: string;
+}) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  if (imageUrl && failedUrl !== imageUrl) {
+    return (
+      <img
+        src={imageUrl}
+        alt=""
+        referrerPolicy="no-referrer"
+        className={imgClassName}
+        onError={() => setFailedUrl(imageUrl)}
+      />
+    );
+  }
+  return (
+    <span className={fallbackClassName} aria-hidden="true">
+      {label.charAt(0).toUpperCase()}
+    </span>
+  );
+}
+
+/**
  * Minimal signed-in identity chip + sign-out. Restyle freely (see the
  * `design-ui` skill). Sign-out is only shown when auth is enabled (the
  * disabled-auth dev user has nothing to sign out of).
@@ -58,17 +94,12 @@ export function UserButton() {
   const label = user.displayName ?? user.primaryEmail ?? "Account";
   return (
     <div className="flex items-center gap-2">
-      {user.profileImageUrl ? (
-        <img
-          src={user.profileImageUrl}
-          alt=""
-          className="h-8 w-8 rounded-full object-cover"
-        />
-      ) : (
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-black/10 text-sm font-medium dark:bg-white/20">
-          {label.charAt(0).toUpperCase()}
-        </span>
-      )}
+      <UserAvatar
+        imageUrl={user.profileImageUrl}
+        label={label}
+        imgClassName="h-8 w-8 rounded-full object-cover"
+        fallbackClassName="grid h-8 w-8 place-items-center rounded-full bg-black/10 text-sm font-medium dark:bg-white/20"
+      />
       <span className="text-sm font-medium">{label}</span>
       {authEnabled && (
         <button

@@ -24,6 +24,7 @@ import { Route as TemplatesRouteImport } from './routes/templates'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as DotwellKnownSecurityDottxtRouteImport } from './routes/[.]well-known/security[.]txt'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
+import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as OrgIndexRouteImport } from './routes/org/index'
 import { Route as OrgAdminRouteImport } from './routes/org/admin'
 import { Route as OrgAgentsRouteImport } from './routes/org/agents'
@@ -39,8 +40,11 @@ import { Route as OrgSettingsRouteImport } from './routes/org/settings'
 import { Route as OrgTemplatesRouteImport } from './routes/org/templates'
 import { Route as OrgWebhooksRouteImport } from './routes/org/webhooks'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiCronSchedulesRouteImport } from './routes/api/cron/schedules'
 import { Route as ApiHooksTokenRouteImport } from './routes/api/hooks/$token'
 import { Route as ApiPaddleWebhookRouteImport } from './routes/api/paddle/webhook'
+import { Route as ApiV1MeRouteImport } from './routes/api/v1/me'
+import { Route as ApiV1ScenariosRouteImport } from './routes/api/v1/scenarios'
 import { Route as OrgScenariosIdRouteImport } from './routes/org/scenarios.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -119,6 +123,11 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
   path: '/api/health',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMcpRoute = ApiMcpRouteImport.update({
+  id: '/api/mcp',
+  path: '/api/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OrgIndexRoute = OrgIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -194,6 +203,11 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCronSchedulesRoute = ApiCronSchedulesRouteImport.update({
+  id: '/api/cron/schedules',
+  path: '/api/cron/schedules',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiHooksTokenRoute = ApiHooksTokenRouteImport.update({
   id: '/api/hooks/$token',
   path: '/api/hooks/$token',
@@ -202,6 +216,16 @@ const ApiHooksTokenRoute = ApiHooksTokenRouteImport.update({
 const ApiPaddleWebhookRoute = ApiPaddleWebhookRouteImport.update({
   id: '/api/paddle/webhook',
   path: '/api/paddle/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1MeRoute = ApiV1MeRouteImport.update({
+  id: '/api/v1/me',
+  path: '/api/v1/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1ScenariosRoute = ApiV1ScenariosRouteImport.update({
+  id: '/api/v1/scenarios',
+  path: '/api/v1/scenarios',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrgScenariosIdRoute = OrgScenariosIdRouteImport.update({
@@ -226,6 +250,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/.well-known/security.txt': typeof DotwellKnownSecurityDottxtRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/org/admin': typeof OrgAdminRoute
   '/org/agents': typeof OrgAgentsRoute
   '/org/analytics': typeof OrgAnalyticsRoute
@@ -241,8 +266,11 @@ export interface FileRoutesByFullPath {
   '/org/webhooks': typeof OrgWebhooksRoute
   '/org/': typeof OrgIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/cron/schedules': typeof ApiCronSchedulesRoute
   '/api/hooks/$token': typeof ApiHooksTokenRoute
   '/api/paddle/webhook': typeof ApiPaddleWebhookRoute
+  '/api/v1/me': typeof ApiV1MeRoute
+  '/api/v1/scenarios': typeof ApiV1ScenariosRoute
   '/org/scenarios/$id': typeof OrgScenariosIdRoute
 }
 export interface FileRoutesByTo {
@@ -260,6 +288,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/.well-known/security.txt': typeof DotwellKnownSecurityDottxtRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/org/admin': typeof OrgAdminRoute
   '/org/agents': typeof OrgAgentsRoute
   '/org/analytics': typeof OrgAnalyticsRoute
@@ -275,8 +304,11 @@ export interface FileRoutesByTo {
   '/org/webhooks': typeof OrgWebhooksRoute
   '/org': typeof OrgIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/cron/schedules': typeof ApiCronSchedulesRoute
   '/api/hooks/$token': typeof ApiHooksTokenRoute
   '/api/paddle/webhook': typeof ApiPaddleWebhookRoute
+  '/api/v1/me': typeof ApiV1MeRoute
+  '/api/v1/scenarios': typeof ApiV1ScenariosRoute
   '/org/scenarios/$id': typeof OrgScenariosIdRoute
 }
 export interface FileRoutesById {
@@ -296,6 +328,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/.well-known/security.txt': typeof DotwellKnownSecurityDottxtRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/org/admin': typeof OrgAdminRoute
   '/org/agents': typeof OrgAgentsRoute
   '/org/analytics': typeof OrgAnalyticsRoute
@@ -311,8 +344,11 @@ export interface FileRoutesById {
   '/org/webhooks': typeof OrgWebhooksRoute
   '/org/': typeof OrgIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/cron/schedules': typeof ApiCronSchedulesRoute
   '/api/hooks/$token': typeof ApiHooksTokenRoute
   '/api/paddle/webhook': typeof ApiPaddleWebhookRoute
+  '/api/v1/me': typeof ApiV1MeRoute
+  '/api/v1/scenarios': typeof ApiV1ScenariosRoute
   '/org/scenarios/$id': typeof OrgScenariosIdRoute
 }
 export interface FileRouteTypes {
@@ -333,6 +369,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/.well-known/security.txt'
     | '/api/health'
+    | '/api/mcp'
     | '/org/admin'
     | '/org/agents'
     | '/org/analytics'
@@ -348,8 +385,11 @@ export interface FileRouteTypes {
     | '/org/webhooks'
     | '/org/'
     | '/api/auth/$'
+    | '/api/cron/schedules'
     | '/api/hooks/$token'
     | '/api/paddle/webhook'
+    | '/api/v1/me'
+    | '/api/v1/scenarios'
     | '/org/scenarios/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -367,6 +407,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/.well-known/security.txt'
     | '/api/health'
+    | '/api/mcp'
     | '/org/admin'
     | '/org/agents'
     | '/org/analytics'
@@ -382,8 +423,11 @@ export interface FileRouteTypes {
     | '/org/webhooks'
     | '/org'
     | '/api/auth/$'
+    | '/api/cron/schedules'
     | '/api/hooks/$token'
     | '/api/paddle/webhook'
+    | '/api/v1/me'
+    | '/api/v1/scenarios'
     | '/org/scenarios/$id'
   id:
     | '__root__'
@@ -402,6 +446,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/.well-known/security.txt'
     | '/api/health'
+    | '/api/mcp'
     | '/org/admin'
     | '/org/agents'
     | '/org/analytics'
@@ -417,8 +462,11 @@ export interface FileRouteTypes {
     | '/org/webhooks'
     | '/org/'
     | '/api/auth/$'
+    | '/api/cron/schedules'
     | '/api/hooks/$token'
     | '/api/paddle/webhook'
+    | '/api/v1/me'
+    | '/api/v1/scenarios'
     | '/org/scenarios/$id'
   fileRoutesById: FileRoutesById
 }
@@ -438,9 +486,13 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   DotwellKnownSecurityDottxtRoute: typeof DotwellKnownSecurityDottxtRoute
   ApiHealthRoute: typeof ApiHealthRoute
+  ApiMcpRoute: typeof ApiMcpRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiCronSchedulesRoute: typeof ApiCronSchedulesRoute
   ApiHooksTokenRoute: typeof ApiHooksTokenRoute
   ApiPaddleWebhookRoute: typeof ApiPaddleWebhookRoute
+  ApiV1MeRoute: typeof ApiV1MeRoute
+  ApiV1ScenariosRoute: typeof ApiV1ScenariosRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -550,6 +602,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/mcp': {
+      id: '/api/mcp'
+      path: '/api/mcp'
+      fullPath: '/api/mcp'
+      preLoaderRoute: typeof ApiMcpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/org/': {
       id: '/org/'
       path: '/'
@@ -655,6 +714,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/cron/schedules': {
+      id: '/api/cron/schedules'
+      path: '/api/cron/schedules'
+      fullPath: '/api/cron/schedules'
+      preLoaderRoute: typeof ApiCronSchedulesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/hooks/$token': {
       id: '/api/hooks/$token'
       path: '/api/hooks/$token'
@@ -667,6 +733,20 @@ declare module '@tanstack/react-router' {
       path: '/api/paddle/webhook'
       fullPath: '/api/paddle/webhook'
       preLoaderRoute: typeof ApiPaddleWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/me': {
+      id: '/api/v1/me'
+      path: '/api/v1/me'
+      fullPath: '/api/v1/me'
+      preLoaderRoute: typeof ApiV1MeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/scenarios': {
+      id: '/api/v1/scenarios'
+      path: '/api/v1/scenarios'
+      fullPath: '/api/v1/scenarios'
+      preLoaderRoute: typeof ApiV1ScenariosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/org/scenarios/$id': {
@@ -735,9 +815,13 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   DotwellKnownSecurityDottxtRoute: DotwellKnownSecurityDottxtRoute,
   ApiHealthRoute: ApiHealthRoute,
+  ApiMcpRoute: ApiMcpRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiCronSchedulesRoute: ApiCronSchedulesRoute,
   ApiHooksTokenRoute: ApiHooksTokenRoute,
   ApiPaddleWebhookRoute: ApiPaddleWebhookRoute,
+  ApiV1MeRoute: ApiV1MeRoute,
+  ApiV1ScenariosRoute: ApiV1ScenariosRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

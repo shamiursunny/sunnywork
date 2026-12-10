@@ -1,6 +1,5 @@
 import type { PlanId } from "@/lib/make/account";
 import { paddleIsSandbox, paddleSettingsProblems, paddleSignaturesMatch, paddleUserId, planFromPaddleEvent, type PaddleEvent, type PaddleSettingsInput } from "@/lib/make/paddle";
-import { ADMIN_EMAIL } from "@/lib/make/admin";
 
 function env(name: string): string {
   return process.env[name]?.trim() || "";
@@ -288,10 +287,8 @@ export function presentPayment(form: PaddleSettingsInput, url: string) {
 }
 
 export async function callerIsAdmin(userId: string): Promise<boolean> {
-  const { getSql } = await import("@/lib/db");
-  const sql = await getSql();
-  const rows = await sql<{ email: string }>`select email from "user" where id = ${userId}`;
-  return (rows[0]?.email || "").trim().toLowerCase() === ADMIN_EMAIL;
+  const { callerIsAdmin: check } = await import("@/lib/make/admin-access.server");
+  return check(userId);
 }
 
 export const denied = { ok: false as const, error: "This page is only for the SUNNYWORK admin account." };
@@ -320,6 +317,8 @@ export async function saveAdminPayment(userId: string, data: PaddleSettingsInput
       api_key = excluded.api_key,
       updated_at = now()
   `;
+  const { recordAudit } = await import("./audit.server");
+  await recordAudit(sql, userId, "admin.payment_saved", "paddle", merged.environment);
   return presentPayment(merged, await webhookUrl());
 }
 

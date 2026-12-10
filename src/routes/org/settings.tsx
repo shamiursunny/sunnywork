@@ -1,12 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AccountMenu } from "@/components/org/account-menu";
 import { PaddleCheckoutButton, PaddlePortalButton } from "@/components/billing/paddle-checkout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { UserAvatar } from "@/lib/auth/gates";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { PLAN_LIMITS, toAccountPayload } from "@/lib/make/account";
 import { deleteAccountData } from "@/lib/make/account-actions";
+import { listMyAudit } from "@/lib/make/audit-actions";
 import { useMakeStore } from "@/lib/make/store";
 import { formatNumber } from "@/lib/utils";
 
@@ -40,6 +43,18 @@ function SettingsPage() {
   const user = useCurrentUser();
   const email = user?.primaryEmail ?? "";
   const name = user?.displayName ?? email.split("@")[0] ?? "Account";
+  const [activity, setActivity] = useState<{ id: string; action: string; target: string; detail: string; createdAt: string }[]>([]);
+  useEffect(() => {
+    let live = true;
+    listMyAudit()
+      .then((res) => {
+        if (live && res.ok) setActivity(res.entries);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
 
   return (
     <div className="flex-1 p-4 md:p-8">
@@ -52,17 +67,16 @@ function SettingsPage() {
       </div>
 
       <section className="mt-8 flex max-w-lg items-center gap-4 rounded-lg border border-border bg-surface p-6">
-        {user?.profileImageUrl ? (
-          <img src={user.profileImageUrl} alt="" className="size-14 rounded-full object-cover" />
-        ) : (
-          <span className="grid size-14 place-items-center rounded-full bg-primary/15 text-xl font-semibold text-primary">
-            {name.charAt(0).toUpperCase()}
-          </span>
-        )}
+        <UserAvatar
+          imageUrl={user?.profileImageUrl ?? null}
+          label={name}
+          imgClassName="size-14 rounded-full object-cover"
+          fallbackClassName="grid size-14 place-items-center rounded-full bg-primary/15 text-xl font-semibold text-primary"
+        />
         <div className="min-w-0">
           <p className="truncate text-lg font-semibold">{name}</p>
           <p className="truncate text-sm text-muted">{email || "No email on this session"}</p>
-          <p className="mt-1 text-[11px] uppercase tracking-wider text-subtle">Core plan</p>
+          <p className="mt-1 text-[11px] uppercase tracking-wider text-subtle">{limits.label} plan</p>
         </div>
       </section>
 
@@ -139,6 +153,25 @@ function SettingsPage() {
         </div>
         <Button type="submit">Save profile</Button>
       </form>
+
+      <section className="mt-6 max-w-lg rounded-lg border border-border bg-surface p-6">
+        <h2 className="text-sm font-medium">Recent activity</h2>
+        <p className="mt-1 text-xs text-muted">Security-relevant events recorded for this account (latest 50).</p>
+        {activity.length === 0 ? (
+          <p className="mt-3 text-sm text-muted">No recorded activity yet.</p>
+        ) : (
+          <ul className="mt-3 space-y-2">
+            {activity.map((entry) => (
+              <li key={entry.id} className="text-sm">
+                <span className="font-medium">{entry.action}</span>{" "}
+                <span className="text-muted">
+                  {entry.target} {entry.detail} · {entry.createdAt.slice(0, 16).replace("T", " ")}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <div className="mt-6 flex max-w-lg flex-col gap-2">
         <Button
