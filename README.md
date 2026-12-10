@@ -75,7 +75,7 @@ The base production deployment works with email/password authentication. Google 
 Google sign-in uses the callback path:
 
 ```text
-https://sunnywork.vercel.app/api/auth/callback/google
+https://sunnywork.shamiur.com/api/auth/callback/google
 ```
 
 The login flow returns users to `/org` after successful authentication. Google requests the basic OpenID, email and profile identity scopes; it does not request Gmail mailbox access.
@@ -128,7 +128,7 @@ In **Vercel → Project → Settings → Environment Variables**, add the follow
 | Variable | Required | Value |
 |---|---:|---|
 | `DATABASE_URL` | Yes | Neon pooled PostgreSQL URL (hostname contains `-pooler`). |
-| `BETTER_AUTH_URL` | Yes | Exact canonical production origin, e.g. `https://sunnywork.vercel.app`; no trailing slash or path. |
+| `BETTER_AUTH_URL` | Yes | Exact canonical production origin, e.g. `https://sunnywork.shamiur.com`; no trailing slash or path. |
 | `BETTER_AUTH_SECRET` | Yes | A new strong random secret; never reuse a preview or development secret. |
 | `VITE_AUTH_ENABLED` | Yes | `true`. |
 | `GOOGLE_CLIENT_ID` | For Google login | Google OAuth Web client ID. |
@@ -167,13 +167,13 @@ Google login is direct OAuth through Better Auth; it does not require a producti
 8. Add this **Authorised JavaScript origin** (no path):
 
 ```text
-https://sunnywork.vercel.app
+https://sunnywork.shamiur.com
 ```
 
 9. Add this exact **Authorised redirect URI**:
 
 ```text
-https://sunnywork.vercel.app/api/auth/callback/google
+https://sunnywork.shamiur.com/api/auth/callback/google
 ```
 
 10. For local testing, also add:
@@ -242,7 +242,7 @@ Git commands are more reliable for large directory trees and preserve file struc
 
 After Vercel reports the deployment as **Ready**:
 
-1. Open `https://sunnywork.vercel.app/` and confirm the home page loads.
+1. Open `https://sunnywork.shamiur.com/` and confirm the home page loads.
 2. Open `/api/health`; it should return JSON containing `{"ok":true}`.
 3. Open `/login` and confirm the Google button is visible.
 4. Test Google sign-in and verify that it returns to `/org`.
