@@ -257,6 +257,7 @@ async function executeModule(
         bundles: incoming.map((b) => ({
           status: asNumber(paramsOf(b).status, 200),
           body: parseJsonLoose(paramsOf(b).body),
+          summary: asString(paramsOf(b).summary ?? ctx.vars.summary ?? ""),
           sent: true,
         })),
         operations: incoming.length || 1,
@@ -403,27 +404,32 @@ async function executeModule(
       ctx.vars[name] = next;
       return { bundles: [{ name, value: next }], operations: 1 };
     }
-     case "tools:setvars": {
-       const raw = p.values;
-       const base = typeof raw === "string" ? parseJsonLoose(raw) : raw;
-       const data = asRecord(base);
-       const resolved: Record<string, unknown> = {};
-       for (const [key, value] of Object.entries(data)) {
-         if (value && typeof value === "object" && !Array.isArray(value) && "from" in (value as Record<string, unknown>)) {
-           const from = String((value as Record<string, unknown>).from ?? "");
-           const def = (value as Record<string, unknown>).default;
-           let v: unknown = from.includes("{{") ? interpolate(from, { byNumber: ctx.byNumber, byId: ctx.byId, vars: ctx.vars }) : undefined;
-           if (v == null) v = evalExpr(from, { byNumber: ctx.byNumber, byId: ctx.byId, vars: ctx.vars });
-           if (v == null || v === "") v = def;
-           resolved[key] = v;
-           ctx.vars[key] = v;
-         } else {
-           resolved[key] = value;
-           ctx.vars[key] = value;
-         }
-       }
-       return { bundles: [{ set: Object.keys(resolved).length, values: resolved }], operations: 1 };
-     }
+      case "tools:setvars": {
+        const raw = p.values ?? node.params.values;
+        const base = typeof raw === "string" ? parseJsonLoose(raw) : raw;
+        const data = asRecord(base);
+        const resolved: Record<string, unknown> = {};
+        for (const [key, value] of Object.entries(data)) {
+          if (value && typeof value === "object" && !Array.isArray(value) && "from" in (value as Record<string, unknown>)) {
+            const from = String((value as Record<string, unknown>).from ?? "");
+            const def = (value as Record<string, unknown>).default;
+            let v: unknown = from.includes("{{") ? interpolate(from, { byNumber: ctx.byNumber, byId: ctx.byId, vars: ctx.vars }) : undefined;
+            if (v == null) v = evalExpr(from, { byNumber: ctx.byNumber, byId: ctx.byId, vars: ctx.vars });
+            if (v == null || v === "") v = def;
+            resolved[key] = v;
+            ctx.vars[key] = v;
+          } else {
+            let v: unknown = value;
+            if (typeof v === "string") {
+              v = interpolate(v, { byNumber: ctx.byNumber, byId: ctx.byId, vars: ctx.vars });
+              if (v == null) v = evalExpr(String(value), { byNumber: ctx.byNumber, byId: ctx.byId, vars: ctx.vars });
+            }
+            resolved[key] = v;
+            ctx.vars[key] = v;
+          }
+        }
+        return { bundles: [{ set: Object.keys(resolved).length, values: resolved }], operations: 1 };
+      }
     case "tools:call": {
       const name = asString(p.name);
       const target = ctx.scenarios.find((item) => item.id === name || item.name.toLowerCase() === name.toLowerCase());
