@@ -353,11 +353,11 @@ async function executeModule(
        const value = p.value;
        const base = incoming.length ? incoming[0] : {};
        ctx.vars[name] = value;
-       return { bundles: [{ ...base, name, value }], operations: 1 };
+       return { bundles: [{ ...base, variable: name, value }], operations: 1 };
     }
     case "tools:getvar": {
-      const name = asString(p.name);
-      return { bundles: [{ name, value: ctx.vars[name] ?? null }], operations: 1 };
+       const name = asString(p.name);
+       return { bundles: [{ ...(incoming.length ? incoming[0] : {}), variable: name, value: ctx.vars[name] ?? null }], operations: 1 };
     }
     case "tools:sleep": {
       const ms = Math.min(Math.max(asNumber(p.ms, 250), 0), 3000);
