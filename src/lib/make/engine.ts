@@ -258,6 +258,9 @@ async function executeModule(
           status: asNumber(paramsOf(b).status, 200),
           body: parseJsonLoose(paramsOf(b).body),
           summary: asString(paramsOf(b).summary ?? ctx.vars.summary ?? ""),
+          writtenRecordId: asString(paramsOf(b).writtenRecordId ?? ctx.vars.writtenRecordId ?? ""),
+          payloadTested: paramsOf(b).payloadTested ?? ctx.vars.payloadTested ?? {},
+          counts: paramsOf(b).counts ?? ctx.vars.counts ?? {},
           sent: true,
         })),
         operations: incoming.length || 1,
@@ -387,7 +390,11 @@ async function executeModule(
     }
     case "tools:compose":
       return {
-        bundles: (incoming.length ? incoming : [{}]).map((b) => ({ text: asString(paramsOf(b).template) })),
+        bundles: (incoming.length ? incoming : [{}]).map((b) => {
+          const template = paramsOf(b).template;
+          const text = interpolate(template, { byNumber: ctx.byNumber, byId: ctx.byId, vars: ctx.vars });
+          return { text: text == null ? "" : (typeof text === "string" ? text : JSON.stringify(text)) };
+        }),
         operations: 1,
       };
     case "tools:throw":
