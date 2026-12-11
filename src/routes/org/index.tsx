@@ -255,7 +255,7 @@ const deleteFolder = useMakeStore((s) => s.deleteFolder);
                     <MoreHorizontal className="size-4" />
                   </button>
                   {menu === s.id ? (
-                    <div className="absolute right-4 top-12 z-50 w-44 rounded-md border border-border bg-surface py-1 shadow-[var(--shadow-lift)] max-h-[calc(100vh-16px)] overflow-y-auto">
+                    <div className="absolute right-4 bottom-full z-50 mb-1.5 w-44 rounded-md border border-border bg-surface py-1 shadow-[var(--shadow-lift)] max-h-[70vh] overflow-y-auto">
                       <button
                         type="button"
                         className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-sunken"
