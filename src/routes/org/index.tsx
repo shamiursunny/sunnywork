@@ -53,7 +53,7 @@ function ScenariosPage() {
           <h1 className="font-display text-2xl font-semibold tracking-tight">Scenarios</h1>
           <p className="mt-1 text-sm text-muted">Build, schedule, and run visual automations.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-sm border border-border px-3 text-sm font-medium">
             <Upload className="size-4" />
             Import

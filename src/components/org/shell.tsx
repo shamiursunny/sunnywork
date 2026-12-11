@@ -165,9 +165,9 @@ export function MobileMenuButton() {
         <Menu className="size-5" />
       </button>
       {menu ? (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-          <button type="button" className="absolute inset-0 bg-ink/40" aria-label="Close menu" onClick={() => setMenu(false)} />
-          <aside className="relative flex h-dvh w-[min(18rem,86vw)] flex-col overflow-hidden bg-surface shadow-[var(--shadow-lift)]">
+        <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+          <button type="button" className="absolute inset-0 z-0 bg-ink/40" aria-label="Close menu" onClick={() => setMenu(false)} />
+          <aside className="relative z-10 flex h-dvh w-[min(18rem,86vw)] flex-col overflow-hidden bg-surface shadow-[var(--shadow-lift)]">
             <SideNav pathname={pathname} onNavigate={() => setMenu(false)} />
           </aside>
         </div>
