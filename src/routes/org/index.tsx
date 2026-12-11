@@ -116,8 +116,8 @@ const deleteFolder = useMakeStore((s) => s.deleteFolder);
             </button>
             {isCustom ? (
               <>
-                <button type="button" className="inline-flex size-9 items-center justify-center rounded-full bg-sunken text-muted hover:text-fg" onClick={() => { const name = window.prompt("New folder name", f.name); const trimmed = name && name.trim(); if (!trimmed) return; if (folders.some((x) => x.id !== f.id && x.name === trimmed)) { toast.error("Folder name already exists"); return; } renameFolder(f.id, trimmed); }}>✎</button>
-                <button type="button" className="inline-flex size-9 items-center justify-center rounded-full bg-sunken text-muted hover:text-danger" onClick={() => { if (!window.confirm("Delete folder " + f.name + "? Scenarios will move to All.")) return; deleteFolder(f.id); if (folder === f.id) setFolder("fld_all"); }}>✕</button>
+                <button type="button" className="inline-flex size-7 items-center justify-center rounded-full bg-sunken text-muted hover:text-fg" onClick={() => { const name = window.prompt("New folder name", f.name); const trimmed = name && name.trim(); if (!trimmed) return; if (folders.some((x) => x.id !== f.id && x.name === trimmed)) { toast.error("Folder name already exists"); return; } renameFolder(f.id, trimmed); }}>✎</button>
+                <button type="button" className="inline-flex size-7 items-center justify-center rounded-full bg-sunken text-muted hover:text-danger" onClick={() => { if (!window.confirm("Delete folder " + f.name + "? Scenarios will move to All.")) return; deleteFolder(f.id); if (folder === f.id) setFolder("fld_all"); }}>✕</button>
               </>
             ) : null}
           </>
@@ -255,7 +255,7 @@ const deleteFolder = useMakeStore((s) => s.deleteFolder);
                     <MoreHorizontal className="size-4" />
                   </button>
                   {menu === s.id ? (
-                    <div className="absolute right-4 top-12 z-20 w-44 rounded-md border border-border bg-surface py-1 shadow-[var(--shadow-lift)]">
+                    <div className="absolute right-4 top-12 z-50 w-44 rounded-md border border-border bg-surface py-1 shadow-[var(--shadow-lift)] max-h-[calc(100vh-16px)] overflow-y-auto">
                       <button
                         type="button"
                         className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-sunken"
