@@ -459,7 +459,7 @@ async function executeModule(
         return asNumber(getPath(bundle, field));
       });
       let result = 0;
-      if (fn === "count") result = values.length;
+      if (fn === "count" || fn === "increment") result = values.length;
       else if (fn === "avg") result = values.length ? values.reduce((total, n) => total + n, 0) / values.length : 0;
       else if (fn === "min") result = values.length ? Math.min(...values) : 0;
       else if (fn === "max") result = values.length ? Math.max(...values) : 0;
