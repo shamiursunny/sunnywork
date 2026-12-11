@@ -22,3 +22,6 @@ coverage
 public/*.zip
 .node_modules.lock
 .project_id
+
+.vercel
+.env*
