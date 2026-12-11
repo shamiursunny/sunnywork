@@ -367,12 +367,12 @@ async function executeModule(
     }
      case "tools:setvar": {
        const name = asString(p.name);
-       const value = p.value;
+       const value = interpolate(node.params.value, { byNumber: ctx.byNumber, byId: ctx.byId, vars: ctx.vars });
        const base = incoming.length ? incoming[0] : {};
        ctx.vars[name] = value;
        ctx.vars.value = value;
        return { bundles: [{ ...base, variable: name, value }], operations: 1 };
-    }
+     }
     case "tools:getvar": {
        const name = asString(p.name);
        return { bundles: [{ ...(incoming.length ? incoming[0] : {}), variable: name, value: ctx.vars[name] ?? null }], operations: 1 };
