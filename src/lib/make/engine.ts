@@ -213,9 +213,11 @@ async function executeModule(
        const allBundles = Object.values(ctx.outputs).flat();
        for (const b of allBundles) {
          if (b && typeof b === "object") {
-           for (const [k, v] of Object.entries(b as Record<string, unknown>)) {
+           const rec = b as Record<string, unknown>;
+           for (const [k, v] of Object.entries(rec)) {
              if (v !== "" && v != null) defaults[k] = v;
            }
+           if (rec.field && rec.result != null) defaults[String(rec.field)] = rec.result;
          }
        }
        Object.assign(defaults, ctx.vars);
@@ -547,9 +549,11 @@ async function executeModule(
        const defaults: Record<string, unknown> = { ...(ctx.triggerBundle ?? {}) };
        for (const b of allBundles) {
          if (b && typeof b === "object") {
-           for (const [k, v] of Object.entries(b as Record<string, unknown>)) {
+           const rec = b as Record<string, unknown>;
+           for (const [k, v] of Object.entries(rec)) {
              if (v !== "" && v != null) defaults[k] = v;
            }
+           if (rec.field && rec.result != null) defaults[String(rec.field)] = rec.result;
          }
        }
        Object.assign(defaults, ctx.vars);
