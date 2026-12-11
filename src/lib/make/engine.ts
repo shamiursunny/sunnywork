@@ -508,7 +508,9 @@ async function executeModule(
      case "datastore:add": {
        const store = ensureStore(ctx.stores, asString(p.store || "leads"));
        // merge all prior bundles for field resolution
-       const merged = Object.assign({}, ...Object.values(ctx.byNumber), ...Array.from(ctx.outputs.values()).flat(), ctx.vars);
+       const firstBundle = Object.values(ctx.byNumber)[0] ?? {};
+       const triggerBundle = Object.values(ctx.outputs).flat()[0] ?? {};
+       const merged = { ...triggerBundle, ...firstBundle, ...ctx.vars };
        const recCtx = { byNumber: { 0: merged, ...ctx.byNumber }, byId: ctx.byId, vars: ctx.vars };
        const rawRecord = node.params.record;
        const interpolated = interpolate(rawRecord, recCtx);
