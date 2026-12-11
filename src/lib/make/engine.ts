@@ -482,13 +482,15 @@ async function executeModule(
     }
     case "flow:router":
       return { bundles: incoming.length ? incoming : [first], operations: 0 };
-    case "flow:iterator": {
-      const arr = asArray(p.array ?? getPathSafe(first, "items") ?? first);
-      const bundles = arr.map((item, index) => ({
+     case "flow:iterator": {
+       let arr: unknown = p.array;
+       if (typeof arr === "string" && ctx.outputs.has(arr)) arr = ctx.outputs.get(arr);
+       if (!Array.isArray(arr)) arr = getPathSafe(first, "items") ?? incoming;
+       const bundles = asArray(arr).map((item, index) => ({
         item,
         ...(item && typeof item === "object" ? (item as Bundle) : { value: item }),
         index,
-        __total: arr.length,
+        __total: (arr as unknown[]).length,
       }));
       return { bundles: bundles.length ? bundles : [], operations: 1 };
     }
