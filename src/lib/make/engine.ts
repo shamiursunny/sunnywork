@@ -214,7 +214,7 @@ async function executeModule(
        for (const b of allBundles) {
          if (b && typeof b === "object") {
            for (const [k, v] of Object.entries(b as Record<string, unknown>)) {
-             if (v !== "" && v != null && !(k in defaults)) defaults[k] = v;
+             if (v !== "" && v != null) defaults[k] = v;
            }
          }
        }
@@ -548,7 +548,7 @@ async function executeModule(
        for (const b of allBundles) {
          if (b && typeof b === "object") {
            for (const [k, v] of Object.entries(b as Record<string, unknown>)) {
-             if (v !== "" && v != null && !(k in defaults)) defaults[k] = v;
+             if (v !== "" && v != null) defaults[k] = v;
            }
          }
        }
