@@ -359,6 +359,7 @@ async function executeModule(
        const value = p.value;
        const base = incoming.length ? incoming[0] : {};
        ctx.vars[name] = value;
+       ctx.vars.value = value;
        return { bundles: [{ ...base, variable: name, value }], operations: 1 };
     }
     case "tools:getvar": {
