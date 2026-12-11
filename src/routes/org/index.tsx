@@ -182,7 +182,7 @@ const deleteFolder = useMakeStore((s) => s.deleteFolder);
         </div>
       ) : null}
 
-      <div className="mt-6 overflow-hidden rounded-lg border border-border bg-surface">
+      <div className="mt-6 overflow-visible rounded-lg border border-border bg-surface">
         <div className="hidden grid-cols-12 gap-2 border-b border-border px-4 py-2 text-[11px] font-medium uppercase tracking-wider text-subtle md:grid">
           <div className="col-span-5">Scenario</div>
           <div className="col-span-2">Status</div>
