@@ -21,6 +21,8 @@ function ScenariosPage() {
   const duplicateScenario = useMakeStore((s) => s.duplicateScenario);
   const importScenario = useMakeStore((s) => s.importScenario);
   const addFolder = useMakeStore((s) => s.addFolder);
+const renameFolder = useMakeStore((s) => s.renameFolder);
+const deleteFolder = useMakeStore((s) => s.deleteFolder);
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   const [folder, setFolder] = useState("fld_all");
@@ -98,7 +100,10 @@ function ScenariosPage() {
           <Input className="pl-9" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search scenarios" />
         </div>
         <div className="flex gap-2 overflow-x-auto pb-1">
-          {folders.map((f) => (
+          {folders.map((f) => {
+            const isCustom = f.id !== "fld_all";
+            return (
+              <>
             <button
               key={f.id}
               type="button"
@@ -109,7 +114,15 @@ function ScenariosPage() {
             >
               {f.name}
             </button>
-          ))}
+            {isCustom ? (
+              <>
+                <button type="button" className="inline-flex size-9 items-center justify-center rounded-full bg-sunken text-muted hover:text-fg" onClick={() => { const name = window.prompt("New folder name", f.name); const trimmed = name && name.trim(); if (!trimmed) return; if (folders.some((x) => x.id !== f.id && x.name === trimmed)) { toast.error("Folder name already exists"); return; } renameFolder(f.id, trimmed); }}>✎</button>
+                <button type="button" className="inline-flex size-9 items-center justify-center rounded-full bg-sunken text-muted hover:text-danger" onClick={() => { if (!window.confirm("Delete folder " + f.name + "? Scenarios will move to All.")) return; deleteFolder(f.id); if (folder === f.id) setFolder("fld_all"); }}>✕</button>
+              </>
+            ) : null}
+          </>
+        );
+      })}
           <button
             type="button"
             className="inline-flex h-9 items-center gap-1 rounded-full bg-sunken px-3 text-xs font-medium text-muted"
