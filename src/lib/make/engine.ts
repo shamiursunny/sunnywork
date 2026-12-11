@@ -71,6 +71,7 @@ type Ctx = {
   depth: number;
   dry: boolean;
   outputs: Map<string, Bundle[]>;
+  triggerBundle: Bundle;
 };
 
 function clone<T>(v: T): T {
@@ -206,28 +207,27 @@ async function executeModule(
 ): Promise<{ bundles: Bundle[]; operations: number; halt?: boolean }> {
   const def = getModule(node.appId, node.moduleId);
   if (!def) throw new Error(`Unknown module ${node.appId}:${node.moduleId}`);
-   const paramsOf = (bundle: Bundle) => {
-     // gather fallback defaults from all prior outputs, preferring non-empty
-     const allBundles = Object.values(ctx.outputs).flat();
-     const defaults: Record<string, unknown> = {};
-     for (const b of allBundles) {
-       if (b && typeof b === "object") {
-         for (const [k, v] of Object.entries(b as Record<string, unknown>)) {
-           if (v !== "" && v != null && !(k in defaults)) defaults[k] = v;
+     const paramsOf = (bundle: Bundle) => {
+       const defaults: Record<string, unknown> = { ...(ctx.triggerBundle ?? {}) };
+       const allBundles = Object.values(ctx.outputs).flat();
+       for (const b of allBundles) {
+         if (b && typeof b === "object") {
+           for (const [k, v] of Object.entries(b as Record<string, unknown>)) {
+             if (v !== "" && v != null && !(k in defaults)) defaults[k] = v;
+           }
          }
        }
-     }
-     Object.assign(defaults, ctx.vars);
-     const merged: Record<string, unknown> = { ...defaults };
-     for (const [k, v] of Object.entries(bundle ?? {})) {
-       if (v !== "" && v != null) merged[k] = v;
-     }
-     return interpolate(node.params, {
-       byNumber: { ...ctx.byNumber, 0: merged },
-       byId: { ...ctx.byId, current: merged },
-       vars: ctx.vars,
-     }) as Record<string, unknown>;
-   };
+       Object.assign(defaults, ctx.vars);
+       const merged: Record<string, unknown> = { ...defaults };
+       for (const [k, v] of Object.entries(bundle ?? {})) {
+         if (v !== "" && v != null) merged[k] = v;
+       }
+       return interpolate(node.params, {
+         byNumber: { ...ctx.byNumber, 0: merged },
+         byId: { ...ctx.byId, current: merged },
+         vars: ctx.vars,
+       }) as Record<string, unknown>;
+     };
 
   const key = `${node.appId}:${node.moduleId}`;
   const now = new Date().toISOString();
@@ -526,7 +526,7 @@ async function executeModule(
        const store = ensureStore(ctx.stores, asString(p.store || "leads"));
        // merge all prior bundles for field resolution
        const allBundles = Object.values(ctx.outputs).flat();
-       const defaults: Record<string, unknown> = {};
+       const defaults: Record<string, unknown> = { ...(ctx.triggerBundle ?? {}) };
        for (const b of allBundles) {
          if (b && typeof b === "object") {
            for (const [k, v] of Object.entries(b as Record<string, unknown>)) {
@@ -1150,7 +1150,8 @@ export async function runScenario(input: RunInput): Promise<RunResult> {
     scenarioId: scenario.id,
     depth: input.depth ?? 0,
     dry: input.dry === true,
-    outputs: new Map(),
+     outputs: new Map(),
+     triggerBundle: {},
   };
   let operations = 0;
   let failed = false;
@@ -1377,10 +1378,11 @@ export async function runScenario(input: RunInput): Promise<RunResult> {
     if (node) await runNode(node, input.startFrom.incoming);
   } else {
     const roots = triggerNodes(scenario);
-    for (const root of roots) {
-      const payload = samplePayload(root, input.triggerPayload);
-      await runNode(root, [payload]);
-    }
+     for (const root of roots) {
+       const payload = samplePayload(root, input.triggerPayload);
+       ctx.triggerBundle = payload;
+       await runNode(root, [payload]);
+     }
   }
 
   const finishedAt = new Date().toISOString();
