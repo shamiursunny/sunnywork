@@ -6,10 +6,11 @@ import {
   asNumber,
   asRecord,
   asString,
+  getPath,
   interpolate,
   parseJsonLoose,
 } from "./mapper";
-import { getPath } from "./values";
+import { evalExpr } from "./functions";
 import { chunkText, evaluateOutput, searchChunks } from "./knowledge";
 import type {
   Agent,
@@ -400,12 +401,27 @@ async function executeModule(
       ctx.vars[name] = next;
       return { bundles: [{ name, value: next }], operations: 1 };
     }
-    case "tools:setvars": {
-      const raw = p.values;
-      const data = asRecord(typeof raw === "string" ? parseJsonLoose(raw) : raw);
-      for (const [key, value] of Object.entries(data)) ctx.vars[key] = value;
-      return { bundles: [{ set: Object.keys(data).length, values: data }], operations: 1 };
-    }
+     case "tools:setvars": {
+       const raw = p.values;
+       const base = typeof raw === "string" ? parseJsonLoose(raw) : raw;
+       const data = asRecord(base);
+       const resolved: Record<string, unknown> = {};
+       for (const [key, value] of Object.entries(data)) {
+         if (value && typeof value === "object" && !Array.isArray(value) && "from" in (value as Record<string, unknown>)) {
+           const from = String((value as Record<string, unknown>).from ?? "");
+           const def = (value as Record<string, unknown>).default;
+           let v: unknown = from.includes("{{") ? interpolate(from, { byNumber: ctx.byNumber, byId: ctx.byId, vars: ctx.vars }) : undefined;
+           if (v == null) v = evalExpr(from, { byNumber: ctx.byNumber, byId: ctx.byId, vars: ctx.vars });
+           if (v == null || v === "") v = def;
+           resolved[key] = v;
+           ctx.vars[key] = v;
+         } else {
+           resolved[key] = value;
+           ctx.vars[key] = value;
+         }
+       }
+       return { bundles: [{ set: Object.keys(resolved).length, values: resolved }], operations: 1 };
+     }
     case "tools:call": {
       const name = asString(p.name);
       const target = ctx.scenarios.find((item) => item.id === name || item.name.toLowerCase() === name.toLowerCase());
