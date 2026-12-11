@@ -348,11 +348,12 @@ async function executeModule(
       const bundles = Array.isArray(last?.output) ? (last.output as Bundle[]) : [{ tool: tool.name, output: last?.output ?? null }];
       return { bundles, operations: result.execution.operations };
     }
-    case "tools:setvar": {
-      const name = asString(p.name);
-      const value = p.value;
-      ctx.vars[name] = value;
-      return { bundles: [{ name, value }], operations: 1 };
+     case "tools:setvar": {
+       const name = asString(p.name);
+       const value = p.value;
+       const base = incoming.length ? incoming[0] : {};
+       ctx.vars[name] = value;
+       return { bundles: [{ ...base, name, value }], operations: 1 };
     }
     case "tools:getvar": {
       const name = asString(p.name);
@@ -1132,6 +1133,7 @@ export async function runScenario(input: RunInput): Promise<RunResult> {
       if (!next) continue;
       const passed: Bundle[] = [];
       bundles.forEach((b, i) => {
+        if (matched.has(i)) return;
         const ok = matchEdge(edge, {
           byNumber: { ...ctx.byNumber, [ctx.numbers[node.id]]: b },
           byId: { ...ctx.byId, [node.id]: b },

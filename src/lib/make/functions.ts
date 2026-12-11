@@ -93,6 +93,11 @@ export function resolvePath(token: string, ctx: MapCtx): unknown {
     if (!id[2] && ctx.vars && Object.prototype.hasOwnProperty.call(ctx.vars, id[1])) {
       return ctx.vars[id[1]];
     }
+    // fallback to current/first bundle field
+    const current = ctx.byNumber?.[0];
+    if (current && Object.prototype.hasOwnProperty.call(current, id[1])) {
+      return id[2] ? getPath(current, id[2]) : current[id[1]];
+    }
   }
   return undefined;
 }
