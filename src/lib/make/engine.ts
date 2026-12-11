@@ -207,8 +207,18 @@ async function executeModule(
   const def = getModule(node.appId, node.moduleId);
   if (!def) throw new Error(`Unknown module ${node.appId}:${node.moduleId}`);
    const paramsOf = (bundle: Bundle) => {
-     const triggerBundle = Object.values(ctx.outputs).flat()[0] ?? {};
-     const merged: Record<string, unknown> = { ...triggerBundle, ...ctx.vars };
+     // gather fallback defaults from all prior outputs, preferring non-empty
+     const allBundles = Object.values(ctx.outputs).flat();
+     const defaults: Record<string, unknown> = {};
+     for (const b of allBundles) {
+       if (b && typeof b === "object") {
+         for (const [k, v] of Object.entries(b as Record<string, unknown>)) {
+           if (v !== "" && v != null && !(k in defaults)) defaults[k] = v;
+         }
+       }
+     }
+     Object.assign(defaults, ctx.vars);
+     const merged: Record<string, unknown> = { ...defaults };
      for (const [k, v] of Object.entries(bundle ?? {})) {
        if (v !== "" && v != null) merged[k] = v;
      }
@@ -515,12 +525,21 @@ async function executeModule(
      case "datastore:add": {
        const store = ensureStore(ctx.stores, asString(p.store || "leads"));
        // merge all prior bundles for field resolution
-        const triggerBundle = Object.values(ctx.outputs).flat()[0] ?? {};
-        const lastOutputBundle = Array.from(ctx.outputs.values()).at(-1)?.[0] ?? {};
-        const merged: Record<string, unknown> = { ...triggerBundle, ...ctx.vars };
-        for (const [k, v] of Object.entries(lastOutputBundle)) {
-          if (v !== "" && v != null) merged[k] = v;
-        }
+       const allBundles = Object.values(ctx.outputs).flat();
+       const defaults: Record<string, unknown> = {};
+       for (const b of allBundles) {
+         if (b && typeof b === "object") {
+           for (const [k, v] of Object.entries(b as Record<string, unknown>)) {
+             if (v !== "" && v != null && !(k in defaults)) defaults[k] = v;
+           }
+         }
+       }
+       Object.assign(defaults, ctx.vars);
+       const merged: Record<string, unknown> = { ...defaults };
+       const lastOutputBundle = Array.from(ctx.outputs.values()).at(-1)?.[0] ?? {};
+       for (const [k, v] of Object.entries(lastOutputBundle)) {
+         if (v !== "" && v != null) merged[k] = v;
+       }
        const recCtx = { byNumber: { 0: merged, ...ctx.byNumber }, byId: ctx.byId, vars: ctx.vars };
        const rawRecord = node.params.record;
        const interpolated = interpolate(rawRecord, recCtx);
