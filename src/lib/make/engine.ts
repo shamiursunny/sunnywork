@@ -206,12 +206,15 @@ async function executeModule(
 ): Promise<{ bundles: Bundle[]; operations: number; halt?: boolean }> {
   const def = getModule(node.appId, node.moduleId);
   if (!def) throw new Error(`Unknown module ${node.appId}:${node.moduleId}`);
-  const paramsOf = (bundle: Bundle) =>
-    interpolate(node.params, {
-      byNumber: { ...ctx.byNumber, 0: bundle },
-      byId: { ...ctx.byId, current: bundle },
-      vars: ctx.vars,
-    }) as Record<string, unknown>;
+   const paramsOf = (bundle: Bundle) => {
+     const triggerBundle = Object.values(ctx.outputs).flat()[0] ?? {};
+     const mergedBase = { ...triggerBundle, ...ctx.vars, ...(bundle ?? {}) };
+     return interpolate(node.params, {
+       byNumber: { ...ctx.byNumber, 0: mergedBase },
+       byId: { ...ctx.byId, current: mergedBase },
+       vars: ctx.vars,
+     }) as Record<string, unknown>;
+   };
 
   const key = `${node.appId}:${node.moduleId}`;
   const now = new Date().toISOString();
