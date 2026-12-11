@@ -505,12 +505,17 @@ async function executeModule(
         })),
         operations: 1,
       };
-    case "datastore:add": {
-      const store = ensureStore(ctx.stores, asString(p.store || "leads"));
-      const rec = asRecord(p.record);
-      rec._id = rec._id ?? uid("rec");
-      rec._at = now;
-      if (store.uniqueKey) {
+     case "datastore:add": {
+       const store = ensureStore(ctx.stores, asString(p.store || "leads"));
+       // merge all prior bundles for field resolution
+       const merged = Object.assign({}, ...Object.values(ctx.byNumber), ...Array.from(ctx.outputs.values()).flat(), ctx.vars);
+       const recCtx = { byNumber: { 0: merged, ...ctx.byNumber }, byId: ctx.byId, vars: ctx.vars };
+       const rawRecord = node.params.record;
+       const interpolated = interpolate(rawRecord, recCtx);
+       const rec = asRecord(typeof interpolated === "string" ? parseJsonLoose(interpolated) : interpolated);
+       rec._id = rec._id ?? uid("rec");
+       rec._at = now;
+       if (store.uniqueKey) {
         const k = store.uniqueKey;
         const val = rec[k];
         if (val != null && store.records.some((r) => String(r[k]) === String(val))) {
