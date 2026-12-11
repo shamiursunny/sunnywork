@@ -208,10 +208,13 @@ async function executeModule(
   if (!def) throw new Error(`Unknown module ${node.appId}:${node.moduleId}`);
    const paramsOf = (bundle: Bundle) => {
      const triggerBundle = Object.values(ctx.outputs).flat()[0] ?? {};
-     const mergedBase = { ...triggerBundle, ...ctx.vars, ...(bundle ?? {}) };
+     const merged: Record<string, unknown> = { ...triggerBundle, ...ctx.vars };
+     for (const [k, v] of Object.entries(bundle ?? {})) {
+       if (v !== "" && v != null) merged[k] = v;
+     }
      return interpolate(node.params, {
-       byNumber: { ...ctx.byNumber, 0: mergedBase },
-       byId: { ...ctx.byId, current: mergedBase },
+       byNumber: { ...ctx.byNumber, 0: merged },
+       byId: { ...ctx.byId, current: merged },
        vars: ctx.vars,
      }) as Record<string, unknown>;
    };
@@ -511,9 +514,12 @@ async function executeModule(
      case "datastore:add": {
        const store = ensureStore(ctx.stores, asString(p.store || "leads"));
        // merge all prior bundles for field resolution
-       const firstBundle = Object.values(ctx.byNumber)[0] ?? {};
        const triggerBundle = Object.values(ctx.outputs).flat()[0] ?? {};
-       const merged = { ...triggerBundle, ...firstBundle, ...ctx.vars };
+       const firstBundle = Object.values(ctx.byNumber)[0] ?? {};
+       const merged: Record<string, unknown> = { ...triggerBundle, ...ctx.vars };
+       for (const [k, v] of Object.entries(firstBundle)) {
+         if (v !== "" && v != null) merged[k] = v;
+       }
        const recCtx = { byNumber: { 0: merged, ...ctx.byNumber }, byId: ctx.byId, vars: ctx.vars };
        const rawRecord = node.params.record;
        const interpolated = interpolate(rawRecord, recCtx);
