@@ -68,6 +68,8 @@ type MakeState = {
   importScenario: (raw: string) => Scenario;
   fromTemplate: (templateId: string) => Scenario | undefined;
   addFolder: (name: string) => Folder;
+  renameFolder: (id: string, name: string) => void;
+  deleteFolder: (id: string) => void;
   addConnection: (appId: string, name: string, account: string, secret?: string) => Connection;
   removeConnection: (id: string) => void;
   setConnection: (id: string, patch: Partial<Connection>) => void;
@@ -286,11 +288,27 @@ export const useMakeStore = create<MakeState>()(
         set((s) => ({ scenarios: [scn, ...s.scenarios] }));
         return scn;
       },
-      addFolder: (name) => {
-        const folder = { id: uid("fld"), name };
-        set((s) => ({ folders: [...s.folders, folder] }));
-        return folder;
-      },
+       addFolder: (name) => {
+         const folder = { id: uid("fld"), name };
+         set((s) => ({ folders: [...s.folders, folder] }));
+         return folder;
+       },
+       renameFolder: (id, name) => {
+         const trimmed = name.trim();
+         if (!trimmed || id === "fld_all") return;
+         set((s) => ({
+           folders: s.folders.map((f) => (f.id === id ? { ...f, name: trimmed } : f)),
+         }));
+       },
+       deleteFolder: (id) => {
+         if (id === "fld_all") return;
+         set((s) => ({
+           folders: s.folders.filter((f) => f.id !== id),
+           scenarios: s.scenarios.map((scn) =>
+             scn.folderId === id ? { ...scn, folderId: "fld_all" } : scn,
+           ),
+         }));
+       },
       addConnection: (appId, name, account, secret) => {
         const c: Connection = {
           id: uid("c"),
