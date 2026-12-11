@@ -428,8 +428,12 @@ async function executeModule(
           } else {
             let v: unknown = value;
             if (typeof v === "string") {
-              v = interpolate(v, { byNumber: ctx.byNumber, byId: ctx.byId, vars: ctx.vars });
-              if (v == null) v = evalExpr(String(value), { byNumber: ctx.byNumber, byId: ctx.byId, vars: ctx.vars });
+              const interpolated = interpolate(v, { byNumber: ctx.byNumber, byId: ctx.byId, vars: ctx.vars });
+              if (interpolated != null && interpolated !== v) v = interpolated;
+              else {
+                const ev = evalExpr(v, { byNumber: ctx.byNumber, byId: ctx.byId, vars: ctx.vars });
+                if (ev !== undefined) v = ev;
+              }
             }
             resolved[key] = v;
             ctx.vars[key] = v;
