@@ -116,8 +116,8 @@ const deleteFolder = useMakeStore((s) => s.deleteFolder);
             </button>
             {isCustom ? (
               <>
-                <button type="button" className="inline-flex size-7 items-center justify-center rounded-full bg-sunken text-muted hover:text-fg" onClick={() => { const name = window.prompt("New folder name", f.name); const trimmed = name && name.trim(); if (!trimmed) return; if (folders.some((x) => x.id !== f.id && x.name === trimmed)) { toast.error("Folder name already exists"); return; } renameFolder(f.id, trimmed); }}>✎</button>
-                <button type="button" className="inline-flex size-7 items-center justify-center rounded-full bg-sunken text-muted hover:text-danger" onClick={() => { if (!window.confirm("Delete folder " + f.name + "? Scenarios will move to All.")) return; deleteFolder(f.id); if (folder === f.id) setFolder("fld_all"); }}>✕</button>
+                <button type="button" className="inline-flex size-6 items-center justify-center rounded-full border border-border bg-surface text-subtle hover:text-fg" onClick={() => { const name = window.prompt("New folder name", f.name); const trimmed = name && name.trim(); if (!trimmed) return; if (folders.some((x) => x.id !== f.id && x.name === trimmed)) { toast.error("Folder name already exists"); return; } renameFolder(f.id, trimmed); }}>✎</button>
+                <button type="button" className="inline-flex size-6 items-center justify-center rounded-full border border-border bg-surface text-subtle hover:text-danger" onClick={() => { if (!window.confirm("Delete folder " + f.name + "? Scenarios will move to All.")) return; deleteFolder(f.id); if (folder === f.id) setFolder("fld_all"); }}>✕</button>
               </>
             ) : null}
           </>
