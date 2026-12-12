@@ -256,13 +256,25 @@ async function executeModule(
       return {
         bundles: incoming.map((b) => {
           const q = paramsOf(b);
+          const body = (() => { const p = parseJsonLoose(q.body); return (p && typeof p === "object") ? p : {}; })() as Record<string, unknown>;
+          const composeText = (() => {
+            for (const arr of Array.from(ctx.outputs.values()).reverse()) {
+              const t = (arr?.[0] as Record<string, unknown> | undefined)?.text;
+              if (typeof t === "string" && t.trim()) return t;
+            }
+            return "";
+          })();
+          const summary = asString(q.summary ?? ctx.vars.summary ?? composeText ?? "");
+          const writtenRecordId = asString(q.writtenRecordId ?? ctx.vars.writtenRecordId ?? "");
+          const payloadTested = q.payloadTested ?? body.payloadTested ?? ctx.vars.payloadTested ?? {};
+          const counts = q.counts ?? body.counts ?? ctx.vars.counts ?? {};
           return {
             status: asNumber(q.status, 200),
-            body: (() => { const p = parseJsonLoose(q.body); return (p && typeof p === "object") ? p : {}; })(),
-            summary: asString(q.summary ?? ctx.vars.summary ?? ""),
-            writtenRecordId: asString(q.writtenRecordId ?? ctx.vars.writtenRecordId ?? ""),
-            payloadTested: q.payloadTested ?? ctx.vars.payloadTested ?? {},
-            counts: q.counts ?? ctx.vars.counts ?? {},
+            body: { ...body, summary, writtenRecordId, payloadTested, counts },
+            summary,
+            writtenRecordId,
+            payloadTested,
+            counts,
             sent: true,
           };
         }),
