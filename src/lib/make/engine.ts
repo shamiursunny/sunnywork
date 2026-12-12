@@ -258,7 +258,7 @@ async function executeModule(
           const q = paramsOf(b);
           return {
             status: asNumber(q.status, 200),
-            body: parseJsonLoose(q.body),
+            body: (() => { const p = parseJsonLoose(q.body); return (p && typeof p === "object") ? p : {}; })(),
             summary: asString(q.summary ?? ctx.vars.summary ?? ""),
             writtenRecordId: asString(q.writtenRecordId ?? ctx.vars.writtenRecordId ?? ""),
             payloadTested: q.payloadTested ?? ctx.vars.payloadTested ?? {},
