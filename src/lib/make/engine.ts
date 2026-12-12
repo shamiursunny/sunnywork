@@ -434,7 +434,9 @@ async function executeModule(
                 const ev = evalExpr(v, { byNumber: ctx.byNumber, byId: ctx.byId, vars: ctx.vars });
                 if (ev !== undefined) v = ev;
               }
+              if (typeof v === "string" && /\{\{/.test(v)) v = null;
             }
+            if (v === undefined) v = null;
             resolved[key] = v;
             ctx.vars[key] = v;
           }
