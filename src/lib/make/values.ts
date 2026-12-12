@@ -34,6 +34,8 @@ export function asString(v: unknown): string {
 }
 
 export function asNumber(v: unknown, fallback = 0): number {
+  if (typeof v === "boolean") return fallback;
+  if (typeof v === "string" && v.trim() === "") return fallback;
   if (typeof v === "number" && Number.isFinite(v)) return v;
   const n = Number(v);
   return Number.isFinite(n) ? n : fallback;

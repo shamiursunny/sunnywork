@@ -80,7 +80,12 @@ export function evalExpr(src: string, ctx: MapCtx): unknown {
 export function resolvePath(token: string, ctx: MapCtx): unknown {
   const t = token.trim();
   if (!t) return undefined;
-  if (t.startsWith("var.")) return getPath(ctx.vars, t.slice(4));
+  if (t.startsWith("var.")) {
+    const fromVars = getPath(ctx.vars, t.slice(4));
+    if (fromVars !== undefined) return fromVars;
+  }
+  const fromVarsDirect = getPath(ctx.vars, t);
+  if (fromVarsDirect !== undefined) return fromVarsDirect;
   const m = t.match(/^(\d+)(?:\.(.*))?$/);
   if (m) {
     const bundle = ctx.byNumber[Number(m[1])];
@@ -93,7 +98,6 @@ export function resolvePath(token: string, ctx: MapCtx): unknown {
     if (!id[2] && ctx.vars && Object.prototype.hasOwnProperty.call(ctx.vars, id[1])) {
       return ctx.vars[id[1]];
     }
-    // fallback to current/first bundle field
     const current = ctx.byNumber?.[0];
     if (current && Object.prototype.hasOwnProperty.call(current, id[1])) {
       const base = current[id[1]];

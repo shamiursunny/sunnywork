@@ -217,7 +217,7 @@ async function executeModule(
            for (const [k, v] of Object.entries(rec)) {
              if (v !== "" && v != null) defaults[k] = v;
            }
-           if (rec.field && rec.result != null) defaults[String(rec.field)] = rec.result;
+
          }
        }
        Object.assign(defaults, ctx.vars);
@@ -254,15 +254,18 @@ async function executeModule(
       return { bundles: incoming.length ? incoming : [first], operations: 1 };
     case "webhooks:response":
       return {
-        bundles: incoming.map((b) => ({
-          status: asNumber(paramsOf(b).status, 200),
-          body: parseJsonLoose(paramsOf(b).body),
-          summary: asString(paramsOf(b).summary ?? ctx.vars.summary ?? ""),
-          writtenRecordId: asString(paramsOf(b).writtenRecordId ?? ctx.vars.writtenRecordId ?? ""),
-          payloadTested: paramsOf(b).payloadTested ?? ctx.vars.payloadTested ?? {},
-          counts: paramsOf(b).counts ?? ctx.vars.counts ?? {},
-          sent: true,
-        })),
+        bundles: incoming.map((b) => {
+          const q = paramsOf(b);
+          return {
+            status: asNumber(q.status, 200),
+            body: parseJsonLoose(q.body),
+            summary: asString(q.summary ?? ctx.vars.summary ?? ""),
+            writtenRecordId: asString(q.writtenRecordId ?? ctx.vars.writtenRecordId ?? ""),
+            payloadTested: q.payloadTested ?? ctx.vars.payloadTested ?? {},
+            counts: q.counts ?? ctx.vars.counts ?? {},
+            sent: true,
+          };
+        }),
         operations: incoming.length || 1,
       };
     case "http:request": {
@@ -373,10 +376,17 @@ async function executeModule(
     }
      case "tools:setvar": {
        const name = asString(p.name);
-       const value = interpolate(node.params.value, { byNumber: ctx.byNumber, byId: ctx.byId, vars: ctx.vars });
+       const merged: Record<string, unknown> = { ...(ctx.triggerBundle ?? {}), ...ctx.vars };
+       const allBundles = Object.values(ctx.outputs).flat();
+       for (const b of allBundles) {
+         if (b && typeof b === "object") {
+           for (const [k, v] of Object.entries(b as Record<string, unknown>)) if (v !== "" && v != null) merged[k] = v;
+         }
+       }
+       Object.assign(merged, ctx.vars);
+       const value = interpolate(node.params.value, { byNumber: ctx.byNumber, byId: ctx.byId, vars: merged });
        const base = incoming.length ? incoming[0] : {};
        ctx.vars[name] = value;
-       ctx.vars.value = value;
        return { bundles: [{ ...base, variable: name, value }], operations: 1 };
      }
     case "tools:getvar": {
@@ -477,10 +487,12 @@ async function executeModule(
       const field = asString(p.field);
       const values = (incoming.length ? incoming : [first]).map((bundle) => {
         if (!field) return asNumber(bundle);
-        return asNumber(getPath(bundle, field));
+        const v = getPath(bundle, field);
+        if ((fn === "count" || fn === "increment") && Array.isArray(v)) return v.length;
+        return asNumber(v);
       });
       let result = 0;
-      if (fn === "count" || fn === "increment") result = values.length;
+      if (fn === "count" || fn === "increment") result = field ? values.reduce((t, n) => t + n, 0) : (incoming.length ? incoming.length : 1);
       else if (fn === "avg") result = values.length ? values.reduce((total, n) => total + n, 0) / values.length : 0;
       else if (fn === "min") result = values.length ? Math.min(...values) : 0;
       else if (fn === "max") result = values.length ? Math.max(...values) : 0;
@@ -520,11 +532,19 @@ async function executeModule(
       const source = asString(p.source);
       let items = incoming;
       if (source) {
-        const num = Number(source);
-        const id = Object.entries(ctx.numbers).find(([, n]) => n === num)?.[0];
-        if (id) {
-          const from = ctx.outputs.get(id);
+        if (ctx.outputs.has(source)) {
+          const from = ctx.outputs.get(source);
           if (from) items = from;
+        } else {
+          const num = Number(source);
+          const id = Object.entries(ctx.numbers).find(([, n]) => n === num)?.[0];
+          if (id) {
+            const from = ctx.outputs.get(id);
+            if (from) items = from;
+          } else {
+            const from = ctx.outputs.get(source);
+            if (from) items = from;
+          }
         }
       }
       return { bundles: [{ [target]: items, count: items.length }], operations: 1 };
@@ -572,7 +592,7 @@ async function executeModule(
            for (const [k, v] of Object.entries(rec)) {
              if (v !== "" && v != null) defaults[k] = v;
            }
-           if (rec.field && rec.result != null) defaults[String(rec.field)] = rec.result;
+
          }
        }
        Object.assign(defaults, ctx.vars);
