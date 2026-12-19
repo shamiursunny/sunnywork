@@ -1,9 +1,9 @@
 # Sunnywork Legal, Privacy & Responsible AI Framework
 
-**Status:** Phase 1 and Phase 2 source changes merged; Phases 3–4 governance documentation in review  
+**Status:** Phase 1 and Phase 2 source changes and Phase 3–4 governance documentation merged; operational and owner-dependent controls remain open  
 **Prepared:** 19 December 2026  
-**Repository baseline reviewed:** `main` at `e5ec00c2eace668da3c12fa9ddfa538b71aac95e`  
-**Scope:** Phase 2 application changes and migration are merged to source. The migration has not been applied to Neon, and no production deployment of the Phase 2 merge was found in the Vercel deployment records reviewed. No Vercel settings, secrets, DNS or customer data were changed.
+**Repository baseline reviewed:** `main` at `394b6b1874f6bc89c39c321da79c2a005007d0e6`  
+**Scope:** Phase 2 application changes and migration are merged to source; migration SQL tests now run in ephemeral PGlite during CI. Phase 3–4 governance documents are merged to source. The migration has not been applied to Neon, and no production deployment of the Phase 2 merge was found in the Vercel deployment records reviewed. No Vercel settings, secrets, DNS or customer data were changed.
 
 ## Purpose
 

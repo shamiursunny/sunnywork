@@ -26,7 +26,8 @@
 - [x] Add an admin-only request queue and status controls using the existing server-side admin access check.
 - [ ] Add requester communications and a documented evidence record for each fulfilment decision.
 - [ ] Confirm identity verification, legal response periods, contact ownership and retention schedule.
-- [ ] Test migration, request validation, ownership isolation and lifecycle behaviour.
+- [x] Test migration SQL application, schema/index creation, request type/status constraints and foreign-key lifecycle in ephemeral PGlite.
+- [ ] Add application-level tests for request validation, ownership isolation and status lifecycle.
 - [ ] Validate export/deletion against all data stores, backups and subprocessors.
 - [ ] Review privacy notice wording against confirmed legal entity, providers and markets.
 
@@ -56,4 +57,6 @@ Phase 1 and Phase 2 source changes are merged. Phase 2 migration `0009_privacy_r
 
 - Repository: `shamiursunny/sunnywork`
 - Current main after Phase 2 merge: `e5ec00c2eace668da3c12fa9ddfa538b71aac95e`
-- Phase 3–4 documentation branch: `compliance/phases-3-4-governance-2026-12`
+- Phase 3–4 governance documentation merged in PR #7 (`8c000171c3f6b34e7d3c6d2ace5334bcbf745adc`).
+- Phase 2 migration tests merged in PR #8 (`394b6b1874f6bc89c39c321da79c2a005007d0e6`).
+- Current main: `394b6b1874f6bc89c39c321da79c2a005007d0e6`.
