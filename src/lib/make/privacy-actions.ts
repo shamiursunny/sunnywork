@@ -63,7 +63,7 @@ export const listMyPrivacyRequests = createServerFn({ method: "GET" })
       created_at: string;
       updated_at: string;
     }>`
-      select id, request_type, status, message, created_at, updated_at
+      select id, request_type, status, created_at, updated_at
       from privacy_requests
       where user_id = ${userId}
       order by created_at desc
