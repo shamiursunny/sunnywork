@@ -11,7 +11,7 @@ function Privacy() {
       <main className="mx-auto max-w-3xl px-4 py-16">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Privacy</p>
         <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight">Privacy policy</h1>
-        <p className="mt-4 text-sm text-muted">Last updated 21 November 2026.</p>
+        <p className="mt-4 text-sm text-muted">Last updated 19 December 2026.</p>
         <div className="mt-8 space-y-6 text-sm leading-relaxed text-muted">
           <p>
             SUNNYWORK stores the account and workspace data needed to run the automations you build. The contact for
