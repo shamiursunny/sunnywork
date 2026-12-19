@@ -8,6 +8,8 @@ import {
   type PrivacyRequestType,
 } from "./privacy-policy";
 
+export type { PrivacyRequestStatus, PrivacyRequestType } from "./privacy-policy";
+
 export const submitPrivacyRequest = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .validator((input: unknown) => validatePrivacyRequestInput(input))
