@@ -15,7 +15,12 @@
 | D-09 | Required retention periods for account, sessions, workspace, execution logs, audit logs, invoices and backups | Storage limitation and deletion design | Not confirmed |
 | D-10 | Who receives privacy requests and security reports, and who is responsible for response | Rights and incident procedures | Contact email appears in current privacy/security pages; operational owner/backup not documented |
 | D-11 | Whether customers need a DPA, SCCs or other transfer terms and who signs them | Processor contracts and international transfers | Not confirmed |
-| D-12 | Whether Sunnywork is marketed as a conversational AI service or only automation infrastructure with AI integrations | AI Act / Colorado conversational AI classification | Product/legal classification required |\n| D-13 | Confirm the upstream model and contractual provider behind Maia/Pollinations, including region, retention, training and subprocessors | AI transparency, data transfers and provider risk | Not verified |\n| D-14 | Confirm which customer AI use cases are permitted, including consequential decisions and use involving minors or sensitive data | AI risk classification and product restrictions | Not confirmed |\n| D-15 | Confirm whether customer-facing AI disclosures and human-approval gates are required for current workflows | Transparency, oversight and downstream action risk | Product/legal review required |\n| D-16 | Name primary and backup security/privacy incident responders and verify the published contact mailbox is monitored | Incident response and statutory/customer notifications | Not confirmed |\n| D-17 | Confirm whether provider contracts permit processing of customer data and define retention, training, deletion and incident reporting | Controller/processor obligations and provider risk | Not verified |
+| D-12 | Whether Sunnywork is marketed as a conversational AI service or only automation infrastructure with AI integrations | AI Act / Colorado conversational AI classification | Product/legal classification required |
+| D-13 | Confirm the upstream model and contractual provider behind Maia/Pollinations, including region, retention, training and subprocessors | AI transparency, data transfers and provider risk | Not verified |
+| D-14 | Confirm which customer AI use cases are permitted, including consequential decisions and use involving minors or sensitive data | AI risk classification and product restrictions | Not confirmed |
+| D-15 | Confirm whether customer-facing AI disclosures and human-approval gates are required for current workflows | Transparency, oversight and downstream action risk | Product/legal review required |
+| D-16 | Name primary and backup security/privacy incident responders and verify the published contact mailbox is monitored | Incident response and statutory/customer notifications | Not confirmed |
+| D-17 | Confirm whether provider contracts permit processing of customer data and define retention, training, deletion and incident reporting | Controller/processor obligations and provider risk | Not verified |
 
 ## Evidence required before remaining programme work
 
@@ -25,6 +30,9 @@
 4. Supply the active provider list and contract/DPA links; do not share API keys or passwords.
 5. Confirm data retention and deletion expectations, including invoices and security logs.
 6. Decide whether sensitive or regulated data is prohibited, restricted or supported.
-7. Confirm the customer-facing AI product claims and intended purpose.\n8. Confirm AI provider/model contracts, data-processing locations, training settings and deletion terms.\n9. Name incident-response owners and verify emergency contact channels.\n10. Approve interim customer-use restrictions and determine whether product-level human approval controls are required.
+7. Confirm the customer-facing AI product claims and intended purpose.
+8. Confirm AI provider/model contracts, data-processing locations, training settings and deletion terms.
+9. Name incident-response owners and verify emergency contact channels.
+10. Approve interim customer-use restrictions and determine whether product-level human approval controls are required.
 
 No personal data, production database contents, API credentials or secret values should be pasted into this document or an issue.
