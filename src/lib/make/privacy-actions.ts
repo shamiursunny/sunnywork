@@ -59,7 +59,6 @@ export const listMyPrivacyRequests = createServerFn({ method: "GET" })
       id: string;
       request_type: PrivacyRequestType;
       status: string;
-      message: string;
       created_at: string;
       updated_at: string;
     }>`
@@ -75,7 +74,6 @@ export const listMyPrivacyRequests = createServerFn({ method: "GET" })
         id: row.id,
         requestType: row.request_type,
         status: row.status,
-        message: row.message,
         createdAt: String(row.created_at),
         updatedAt: String(row.updated_at),
       })),
