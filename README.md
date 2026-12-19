@@ -20,6 +20,7 @@ This repository contains the application source. It does not contain deployment 
 - [Database migrations](#database-migrations)
 - [Manual GitHub upload](#manual-github-upload)
 - [Post-deployment checks](#post-deployment-checks)
+- [Legal, AI and software regulatory readiness](#legal-ai-and-software-regulatory-readiness)
 - [Ownership and third-party rights](#ownership-and-third-party-rights)
 
 For a more detailed deployment checklist, read [HOSTING.md](./HOSTING.md).
@@ -262,6 +263,46 @@ A successful build alone does not prove OAuth, database persistence, billing, ex
 - **Data disappears after restart:** the app is probably using the PGLite fallback. Configure `DATABASE_URL` in the Production environment and redeploy.
 - **X sign-in fails:** production X login requires a registered Grok broker client and matching server credentials; sandbox credentials are not valid for an arbitrary Vercel domain.
 - **Preview login fails:** disable Preview auth until a separate Preview OAuth origin, secret and database have been configured.
+
+## Legal, AI and software regulatory readiness
+
+Sunnywork maintains a legal, privacy, responsible-AI and cybersecurity framework in [`docs/compliance/`](./docs/compliance/README.md). The framework includes a [jurisdictional legal and regulatory register](./docs/compliance/LEGAL_REGISTER.md), a [data inventory](./docs/compliance/DATA_INVENTORY.md), an [AI system inventory](./docs/compliance/AI_SYSTEM_INVENTORY.md), an [AI use policy](./docs/compliance/AI_USE_POLICY.md), an [AI provider register](./docs/compliance/AI_PROVIDER_REGISTER.md), [human-oversight guidance](./docs/compliance/AI_HUMAN_OVERSIGHT.md), and a [security control register](./docs/compliance/SECURITY_CONTROL_REGISTER.md).
+
+### Laws and regulatory developments tracked
+
+The following is a high-level screening summary, researched to **19 December 2026**. It is not an exhaustive worldwide legal survey. Applicability depends on Sunnywork's legal entity, customer locations, marketing, processing activities, contractual role, product features and statutory thresholds.
+
+| Jurisdiction / instrument | Status and relevant timing | Sunnywork relevance and current position |
+|---|---|---|
+| **Bangladesh — Personal Data Protection Act 2026 (Act 63 of 2026)** | Enacted 10 April 2026; the Act specifies deemed commencement for most provisions, with separate commencement arrangements for certain sections. | Priority screening jurisdiction. Account, session, workspace, execution and customer-supplied content may contain personal data. Roles, lawful grounds, notices, rights, retention, transfers and security require legal and operational verification. |
+| **Bangladesh — National Data Management Act 2026 (Act 80 of 2026) and Cyber Security Act 2026 (Act 81 of 2026)** | Enacted 10 April 2026; commencement and later amendments must be checked provision by provision. | Relevant to data governance and cybersecurity screening. Specific duties for Sunnywork have not been determined by counsel. |
+| **European Union — AI Act (Regulation (EU) 2024/1689), as amended by Digital Omnibus on AI** | Progressive application. The Commission's current timeline includes Article 50 transparency and most rules from 2 August 2026, further provisions from 2 December 2026, Annex III high-risk rules from 2 December 2027, and specified regulated-product rules from 2 August 2028. | AI features, agents, model-provider roles, intended purposes, transparency and human oversight must be classified feature by feature. Having AI functionality does not by itself make Sunnywork a high-risk system or establish that every AI Act duty applies. |
+| **European Union — Cyber Resilience Act (Regulation (EU) 2024/2847)** | Vulnerability and severe-incident reporting obligations began 11 September 2026 for covered products; the main obligations generally apply from 11 December 2027, subject to exceptions and role-specific rules. | Assess whether any Sunnywork distribution or offering is a product with digital elements and whether the company is a manufacturer or open-source software steward. A hosted SaaS service is not automatically within every CRA product obligation. |
+| **European Union — GDPR and Data Act** | GDPR is in force. The Data Act has applied since 12 September 2025. | Assess territorial scope, controller/processor roles, rights, security, transfers, data access and cloud-switching obligations where the relevant activities and service relationships fall within scope. |
+| **United Kingdom — UK GDPR, Data Protection Act 2018 and Data (Use and Access) Act 2025** | DUAA data-protection provisions have commenced in stages during 2025–2026; the ICO identifies 5 February 2026 for most remaining data-protection provisions and 19 June 2026 for the complaints-procedure requirement. | Review UK territorial scope, privacy notices, rights and complaint handling, controller/processor arrangements and any relevant automated-decision provisions. |
+| **United States — Colorado HB 26-1263 (conversational AI) and SB 26-189 (automated decision-making)** | Both enacted in 2026. HB 26-1263 states an effective date of 1 January 2027; SB 26-189 creates requirements for covered consequential-decision ADMT, with key requirements beginning 1 January 2027. | Determine whether any public Sunnywork feature meets the statutory definition of a conversational AI service, and whether Sunnywork develops, supplies or deploys covered ADMT for consequential decisions. Do not assume general workflow AI is automatically covered. |
+| **United States — California CCPA/CPRA and CPPA regulations** | Existing privacy regime with additional regulations on risk assessments, cybersecurity audits and automated decision-making effective from 1 January 2026. | Applicability depends on statutory business thresholds, activities, exemptions and the relevant processing. Threshold and ADMT screening remains open. |
+| **India — Digital Personal Data Protection Act 2023 and DPDP Rules 2025** | Rules have staggered commencement: certain rules commenced on publication in November 2025; Rule 4 follows after one year; Rules 3, 5–16, 22 and 23 follow after 18 months. | Assess Indian territorial scope, notice/consent and other lawful processing requirements, rights, security, processors and commencement dates before serving Indian users. |
+| **Australia — Privacy Act 1988 and Privacy and Other Legislation Amendment Act 2024** | From 10 December 2026, regulated entities must disclose specified use of automated decision-making that significantly affects individuals' rights or interests in their privacy policies. | Confirm whether Sunnywork is an APP entity and whether its own or customer-directed decision-making meets the statutory test; update notices and product disclosures if required. |
+| **South Korea — AI Basic Act** | In force from 22 January 2026, with detailed requirements supported by implementing rules and guidance. | Assess market reach, provider/operator role, high-impact AI classification, transparency and applicable duties before offering covered services in South Korea. |
+| **Brazil — proposed AI legal framework (PL 2338/2023)** | Tracked as a legislative watch item, not represented here as enacted law. Legislative status and final text must be rechecked before any launch or compliance decision. | Monitor the bill and assess Brazil's existing data-protection and consumer rules separately where applicable. |
+
+Primary legislation, official regulators and government sources are linked in the [full legal register](./docs/compliance/LEGAL_REGISTER.md). That register records the research cut-off, status, commencement notes, applicability triggers and source links. Proposed bills and future commencement dates must not be presented as current duties before they legally take effect.
+
+### What Sunnywork has implemented — and what is not yet proven
+
+The repository contains an initial privacy-request intake and administrator-review workflow, privacy/data-flow documentation, an AI feature inventory, interim responsible-use restrictions, provider due-diligence records, human-oversight guidance and security-control/incident-response documentation. The privacy-request migration and application changes were tested and deployed as recorded in the compliance implementation status.
+
+This is **compliance-oriented engineering work, not a declaration that Sunnywork is fully compliant with every current or upcoming law worldwide**. Important evidence and work remain outstanding, including:
+
+- confirmation of the contracting legal entity, launch markets, customer categories, minors policy and intended AI use cases;
+- verification of provider contracts, subprocessors, processing locations, retention, deletion and model-training settings;
+- legal review of territorial scope, controller/processor roles, notices, terms, transfer mechanisms and sector-specific requirements;
+- complete account-wide data export and erasure across application data, providers and backups;
+- confirmation and testing of consequential-action human approval, AI transparency and other feature-level safeguards;
+- named incident-response ownership, tested recovery procedures and independent security assessment.
+
+Until these matters are resolved and evidenced, Sunnywork must not be described as certified, legally cleared, or universally compliant. The status of each control and outstanding action is maintained in [`IMPLEMENTATION_STATUS.md`](./docs/compliance/IMPLEMENTATION_STATUS.md) and [`OPEN_DECISIONS.md`](./docs/compliance/OPEN_DECISIONS.md). The register must be reviewed at least quarterly and whenever markets, providers, data flows or AI capabilities change.
 
 ## Ownership and third-party rights
 
