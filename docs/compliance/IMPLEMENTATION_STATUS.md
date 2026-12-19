@@ -20,12 +20,13 @@
 - [x] Extract request and review validation into pure functions with automated tests.
 - [x] Restrict admin status updates to pending/in-review records so terminal requests cannot be reopened through the current action.
 - [x] Test migration schema, constraints, foreign-key lifecycle, requester-scoped query behaviour and terminal status update behaviour in ephemeral PGlite.
+- [x] Apply migration `0009_privacy_requests.sql` to the active Neon production branch after an isolated-branch rehearsal.
+- [x] Capture a manual Neon snapshot before the migration and verify the new table, indexes and constraints afterwards.
 - [x] Document a manual fulfilment procedure, evidence-record template and acknowledgement/outcome communication templates.
 - [ ] Implement and verify requester communications; no email notification integration is currently present.
 - [ ] Confirm identity verification, jurisdiction-specific response periods, contact ownership and retention schedule.
 - [ ] Validate complete export/deletion against all data stores, backups and subprocessors.
 - [ ] Review privacy notice wording against confirmed legal entity, providers and markets.
-- [ ] Apply migration `0009_privacy_requests.sql` to production only after a production-safe rehearsal, backup/restore readiness check and explicit approval.
 
 ## Phase 3 — Responsible AI governance
 
@@ -43,23 +44,28 @@
 - [ ] Name primary and backup incident responders and test contact channels.
 - [ ] Verify production infrastructure, backup, logging, access and provider controls.
 - [ ] Complete threat modelling and independent security testing, with remediation tracked.
+- [ ] Test restoration from the manual Neon snapshot; snapshot creation alone is not a restore test.
 - [ ] Establish retention, evidence, monitoring and release-control owners.
 - [ ] Exercise incident response and disaster recovery.
 
 ## Deployment and data safety boundary
 
-- Migration `0009_privacy_requests.sql` is committed to source. Production application is not confirmed and must not be inferred from CI/PGlite tests.
+- Migration `0009_privacy_requests.sql` was rehearsed on an isolated Neon branch and then applied to the active production branch.
+- A manual snapshot was created immediately before the production migration: `snap-bold-paper-a1bcb050`.
+- Post-migration inspection confirmed the `public.privacy_requests` table, primary key, request/status checks, requester/reviewer foreign keys and requester-created index.
+- Post-migration counts returned 0 privacy requests, 5 user rows, 6 session rows and 5 workspace snapshot rows. These are post-change counts, not a before/after data-integrity comparison.
+- PR #10 was merged after GitHub Actions type-check, automated tests and build passed. The production Vercel deployment for commit `28f127b698e234d79803b3d1059e1b5a6fb6c108` reached `READY` as deployment `dpl_Bf24GLpFWeZ5jregXaSS7drTsdom`.
+- The initial 15-minute Vercel runtime error/fatal log query returned no records. This does not replace browser-based end-to-end testing of sign-in, privacy submission and admin review.
+- Vercel currently reports `sunnywork.shamiur.com` as attached but `verified: false`, with a pending TXT verification challenge. This conflicts with the previously reported working-domain state and must be checked in the Vercel/DNS dashboards. No DNS records were changed.
 - PGlite tests are ephemeral and do not connect to Neon.
-- The GitHub CI build step explicitly does not run database migrations. The migration script is a separate explicit command.
-- No production database migration, Vercel setting, secret, DNS change or deployment was performed as part of this hardening branch.
-- Do not deploy the privacy-request routes to production before confirming the production schema, otherwise the routes may query a table that does not exist.
-- Production release requires a rehearsed migration/rollback plan, verified backup/restore path, exact target confirmation and explicit approval.
+- The GitHub CI build step explicitly does not run database migrations. The migration is applied as a separate, rehearsed operation.
+- No Vercel environment variables, authentication settings, secrets or DNS records were changed.
+- No legal certification, audit opinion or compliance guarantee is claimed.
 
 ## Evidence baseline
 
 - Repository: `shamiursunny/sunnywork`
-- Baseline main before this branch: `809b3c627cdf3cb9cbc287a24d64561f28e5211a`
-- Phase 1 PR #5, Phase 2 PR #6, governance PR #7, migration-test PR #8 and status PR #9 are merged.
-- This branch adds privacy validation/lifecycle hardening and tests; it is not yet merged.
-- Automated test and build results for this branch are pending CI.
-- No legal certification, audit opinion or compliance guarantee is claimed.
+- Main commit after PR #10: `28f127b698e234d79803b3d1059e1b5a6fb6c108`
+- Phase 1 PR #5, Phase 2 PR #6, governance PR #7, migration-test PR #8, status PR #9 and privacy hardening PR #10 are merged.
+- CI run #50463220080 passed type-check, automated tests and build for the privacy hardening changes.
+- Remaining legal, provider, operational and security decisions are not treated as complete merely because their documentation exists.
