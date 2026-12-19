@@ -14,7 +14,7 @@ This directory records the legal and operational questions that Sunnywork must r
 - [Legal register](./LEGAL_REGISTER.md) — jurisdictional laws, commencement notes, applicability triggers and official sources.
 - [Data inventory](./DATA_INVENTORY.md) — provisional inventory grounded in the inspected repository files and migrations.
 - [Data-flow map](./DATA_FLOW_MAP.md) — observed and still-unverified data flows.
-- [Open decisions](./OPEN_DECISIONS.md) — facts the owner must confirm before legal classification or product changes.
+- [Open decisions](./OPEN_DECISIONS.md) — facts the owner must confirm before legal classification or product changes.\n- [Privacy request workflow](./PRIVACY_REQUEST_WORKFLOW.md) — current intake scope, manual fulfilment and known limitations.
 - [Phase status](./IMPLEMENTATION_STATUS.md) — scope, evidence and outstanding work.
 
 ## Important interpretation rules
