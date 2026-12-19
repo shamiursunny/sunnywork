@@ -10,6 +10,7 @@ import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { PLAN_LIMITS, toAccountPayload } from "@/lib/make/account";
 import { deleteAccountData } from "@/lib/make/account-actions";
 import { listMyAudit } from "@/lib/make/audit-actions";
+import { listMyPrivacyRequests, submitPrivacyRequest, type PrivacyRequestType } from "@/lib/make/privacy-actions";
 import { useMakeStore } from "@/lib/make/store";
 import { formatNumber } from "@/lib/utils";
 
@@ -44,11 +45,25 @@ function SettingsPage() {
   const email = user?.primaryEmail ?? "";
   const name = user?.displayName ?? email.split("@")[0] ?? "Account";
   const [activity, setActivity] = useState<{ id: string; action: string; target: string; detail: string; createdAt: string }[]>([]);
+  const [privacyRequests, setPrivacyRequests] = useState<{ id: string; requestType: PrivacyRequestType; status: string; message: string; createdAt: string }[]>([]);
+  const [privacySubmitting, setPrivacySubmitting] = useState(false);
   useEffect(() => {
     let live = true;
     listMyAudit()
       .then((res) => {
         if (live && res.ok) setActivity(res.entries);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let live = true;
+    listMyPrivacyRequests()
+      .then((res) => {
+        if (live && res.ok) setPrivacyRequests(res.requests);
       })
       .catch(() => {});
     return () => {
@@ -153,6 +168,81 @@ function SettingsPage() {
         </div>
         <Button type="submit">Save profile</Button>
       </form>
+
+      <section className="mt-6 max-w-lg rounded-lg border border-border bg-surface p-6">
+        <h2 className="text-sm font-medium">Privacy requests</h2>
+        <p className="mt-1 text-xs leading-relaxed text-muted">
+          Submit a request about personal data associated with this signed-in account. Requests are reviewed manually;
+          submitting one does not itself export or erase data.
+        </p>
+        <form
+          className="mt-4 space-y-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (privacySubmitting) return;
+            const form = e.currentTarget;
+            const data = new FormData(form);
+            const requestType = String(data.get("requestType") ?? "access") as PrivacyRequestType;
+            const message = String(data.get("message") ?? "");
+            setPrivacySubmitting(true);
+            void submitPrivacyRequest({ data: { requestType, message } })
+              .then(async (res) => {
+                if (!res.ok) {
+                  toast.error(res.error);
+                  return;
+                }
+                toast.success("Privacy request submitted");
+                form.reset();
+                const latest = await listMyPrivacyRequests();
+                if (latest.ok) setPrivacyRequests(latest.requests);
+              })
+              .catch(() => toast.error("The privacy request could not be submitted"))
+              .finally(() => setPrivacySubmitting(false));
+          }}
+        >
+          <label className="block text-sm font-medium">
+            Request type
+            <select name="requestType" defaultValue="access" className="mt-1.5 h-10 w-full rounded-sm border border-border bg-surface px-3 text-sm">
+              <option value="access">Access to my personal data</option>
+              <option value="export">Data portability / export</option>
+              <option value="rectification">Correct inaccurate data</option>
+              <option value="erasure">Erasure / deletion request</option>
+              <option value="restriction">Restrict processing</option>
+              <option value="objection">Object to processing</option>
+              <option value="other">Other privacy request</option>
+            </select>
+          </label>
+          <label className="block text-sm font-medium">
+            Additional details (optional)
+            <textarea name="message" maxLength={2000} rows={3} className="mt-1.5 w-full rounded-sm border border-border bg-surface px-3 py-2 text-sm" placeholder="Describe the request. Do not include passwords, API keys or other secrets." />
+          </label>
+          <Button type="submit" disabled={privacySubmitting}>
+            {privacySubmitting ? "Submitting…" : "Submit privacy request"}
+          </Button>
+        </form>
+        <div className="mt-5 border-t border-border pt-4">
+          <p className="text-sm font-medium">Your recent requests</p>
+          {privacyRequests.length === 0 ? (
+            <p className="mt-2 text-xs text-muted">No privacy requests submitted from this account.</p>
+          ) : (
+            <ul className="mt-2 space-y-3">
+              {privacyRequests.map((request) => (
+                <li key={request.id} className="text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-medium capitalize">{request.requestType.replace("_", " ")}</span>
+                    <span className="rounded border border-border px-2 py-0.5 capitalize text-muted">{request.status.replace("_", " ")}</span>
+                  </div>
+                  <p className="mt-1 text-muted">{request.createdAt.slice(0, 16).replace("T", " ")} UTC</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <p className="mt-4 text-xs leading-relaxed text-muted">
+          Current workspace download and erase controls below are limited to the saved workspace copy. They do not
+          represent complete account deletion or deletion of billing, authentication, audit, provider or backup records.
+        </p>
+      </section>
 
       <section className="mt-6 max-w-lg rounded-lg border border-border bg-surface p-6">
         <h2 className="text-sm font-medium">Recent activity</h2>
