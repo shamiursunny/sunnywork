@@ -24,6 +24,8 @@ function Privacy() {
             Connection secrets and agent API keys stay in this browser. They are removed before a workspace copy is
             saved on the server.
           </p>
+          <h2 className="font-display text-lg font-semibold text-fg">Privacy requests</h2>
+          <p>Signed-in users can submit and track a privacy request from Profile &amp; settings. Requests are reviewed manually. Submitting a request does not itself complete an export, correction, restriction, objection or deletion. The response depends on the applicable law, identity verification, available records and any lawful retention exceptions. You can also contact shamiur.sunny@gmail.com.</p>
           <h2 className="font-display text-lg font-semibold text-fg">Payments</h2>
           <p>
             If card checkout is turned on, Paddle processes the payment. SUNNYWORK stores the plan, payment status, and
