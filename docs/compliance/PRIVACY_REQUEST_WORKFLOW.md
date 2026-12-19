@@ -1,6 +1,6 @@
 # Privacy request workflow — Phase 2
 
-**Status:** Intake implementation in progress; manual fulfilment only.
+**Status:** Phase 2 intake and admin status review are merged to source. Fulfilment remains manual and is not automated.
 
 ## Scope
 
@@ -15,11 +15,11 @@ The account settings workflow allows an authenticated user to submit and review 
 - A server-side pre-insert check limits each account to five open requests in ordinary sequential use. It is not an atomic concurrency limit or general rate limiter.
 - Submission attempts to write an event to the existing audit log. The current audit helper suppresses write failures, so this is best-effort logging, not guaranteed evidence of every submission.
 - Request records are not visible to other users through these functions.
-- No request is automatically marked fulfilled and no data is automatically erased by this intake feature.
+- No request is automatically marked fulfilled and no data is automatically erased by this intake feature. A status of “fulfilled” is an operator-entered workflow label, not proof that all applicable legal obligations or data-store actions have been completed.
 
 ## Manual fulfilment
 
-An authorised Sunnywork admin can view the request queue and change a request to in review, fulfilled or declined. These status changes are recorded with reviewer identity and timestamp and an audit event is attempted. The admin panel does not send a response to the requester, perform an export or deletion, or establish that the request has been legally fulfilled. The operator must separately verify the requester as appropriate, determine applicable law and exceptions, identify relevant data stores and subprocessors, perform the action, retain evidence and communicate with the requester. Identity verification currently relies on the signed-in account session; no additional verification procedure is implemented.
+An authorised Sunnywork admin can view the request queue and change a request to in review, fulfilled or declined. Reviewer identity and timestamp are stored; an audit event is attempted but may fail silently because the existing audit helper suppresses write failures. The admin panel does not send a response to the requester, perform an export or deletion, or establish that the request has been legally fulfilled. The operator must separately verify the requester as appropriate, determine applicable law and exceptions, identify relevant data stores and subprocessors, perform the action, retain evidence and communicate with the requester. Identity verification currently relies on the signed-in account session; no additional verification procedure is implemented.
 
 ## Existing account controls
 
@@ -37,7 +37,7 @@ No retention period is set in this migration. The legal entity, jurisdictional c
 
 - Owner confirms legal entity, contact and jurisdictions.
 - Define request response SLAs by jurisdiction and request type.
-- Add an authorised administrative review/fulfilment workflow with role checks.
+- Add requester communications and a documented evidence record for each fulfilment decision.
 - Add secure identity-verification and requester communication procedures.
 - Map and test all data sources, backups and subprocessors before claiming completion.
 - Add request lifecycle tests and database migration verification.

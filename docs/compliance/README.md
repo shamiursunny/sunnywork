@@ -1,9 +1,9 @@
 # Sunnywork Legal, Privacy & Responsible AI Framework
 
-**Status:** Phase 1 foundations merged; Phase 2 privacy-request intake in progress  
+**Status:** Phase 1 and Phase 2 source changes merged; Phases 3–4 governance documentation in review  
 **Prepared:** 19 December 2026  
-**Repository baseline reviewed:** `main` at `ddf1bebfe2161a258ee55c518b8aeb28edd1ac1e`  
-**Scope:** Documentation and application changes are tracked by phase. Phase 2 includes a source migration that has not been applied to any production database. No production code deployment, database schema, hosting configuration or customer data has been changed.
+**Repository baseline reviewed:** `main` at `e5ec00c2eace668da3c12fa9ddfa538b71aac95e`  
+**Scope:** Phase 2 application changes and migration are merged to source. The migration has not been applied to Neon, and no production deployment of the Phase 2 merge was found in the Vercel deployment records reviewed. No Vercel settings, secrets, DNS or customer data were changed.
 
 ## Purpose
 
@@ -15,8 +15,15 @@ This directory records the legal and operational questions that Sunnywork must r
 - [Data inventory](./DATA_INVENTORY.md) — provisional inventory grounded in the inspected repository files and migrations.
 - [Data-flow map](./DATA_FLOW_MAP.md) — observed and still-unverified data flows.
 - [Open decisions](./OPEN_DECISIONS.md) — facts the owner must confirm before legal classification or product changes.
-- [Privacy request workflow](./PRIVACY_REQUEST_WORKFLOW.md) — current intake scope, manual fulfilment and known limitations.
+- [Privacy request workflow](./PRIVACY_REQUEST_WORKFLOW.md) — current intake, admin review and manual fulfilment limits.
+- [AI system inventory](./AI_SYSTEM_INVENTORY.md) — source-derived AI features and data flows.
+- [AI use policy](./AI_USE_POLICY.md) — interim responsible-use baseline pending owner/legal approval.
+- [AI provider register](./AI_PROVIDER_REGISTER.md) — known provider paths and evidence checklist.
+- [AI human oversight](./AI_HUMAN_OVERSIGHT.md) — current gaps and required review safeguards.
+- [Security incident response](./SECURITY_INCIDENT_RESPONSE.md) — proposed incident runbook.
+- [Security control register](./SECURITY_CONTROL_REGISTER.md) — observed code controls and verification backlog.
 - [Phase status](./IMPLEMENTATION_STATUS.md) — scope, evidence and outstanding work.
+- [Change log](./CHANGELOG.md) — dated source changes and verification evidence.
 
 ## Important interpretation rules
 
@@ -24,7 +31,7 @@ This directory records the legal and operational questions that Sunnywork must r
 2. Distinguish Sunnywork's role for each activity. It may act as controller/business for account, security and billing administration, and as processor/service provider for customer-directed workflow content. This must be confirmed contractually and technically.
 3. Do not describe a control as implemented merely because a policy says it exists. Verify code, configuration, operational procedures and evidence.
 4. Do not infer hosting region, provider retention, subprocessors, backup deletion, encryption at rest, data residency or incident-notification capability from source code alone.
-5. No production changes or schema migrations are part of Phase 1.
+5. Phase 2 source changes include a database migration; it remains unapplied to production Neon pending separate approval.
 
 ## Review and maintenance
 

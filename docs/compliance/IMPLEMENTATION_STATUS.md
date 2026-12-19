@@ -23,23 +23,37 @@
 - [x] Add bounded request details, a basic server-side open-request check and a best-effort audit event.
 - [x] Explain manual review and the limited scope of current workspace export/erase controls in the product.
 - [x] Add a privacy request workflow document.
-- [x] Add an admin-only request queue and status controls using the existing server-side admin access check.\n- [ ] Add requester communications and a documented evidence record for each fulfilment decision.
+- [x] Add an admin-only request queue and status controls using the existing server-side admin access check.
+- [ ] Add requester communications and a documented evidence record for each fulfilment decision.
 - [ ] Confirm identity verification, legal response periods, contact ownership and retention schedule.
 - [ ] Test migration, request validation, ownership isolation and lifecycle behaviour.
 - [ ] Validate export/deletion against all data stores, backups and subprocessors.
 - [ ] Review privacy notice wording against confirmed legal entity, providers and markets.
 
-## Phases 3–4 — Not started
+## Phase 3 — Responsible AI governance
 
-- **Phase 3:** Responsible AI governance. Requires feature-by-feature AI classification, intended-purpose decisions, customer-use restrictions and provider evidence.
-- **Phase 4:** Security and continuous compliance. Requires operational incident ownership, retention policy, evidence collection and defined release controls.
+- [x] Create a source-derived AI system and feature inventory.
+- [x] Document an interim responsible AI use baseline, provider evidence register and human-oversight requirements.
+- [ ] Confirm intended purposes, customer markets, minors and consequential-decision restrictions with the owner and counsel.
+- [ ] Verify provider contracts, model identity, processing regions, retention and training settings.
+- [ ] Design and test product-level human approval gates for consequential downstream actions.
+- [ ] Decide whether and how customer-facing AI disclosures must change after legal review.
+
+## Phase 4 — Security and continuous compliance
+
+- [x] Create a proposed incident response runbook and source-evidence security control register.
+- [ ] Name primary and backup incident responders and test contact channels.
+- [ ] Verify production infrastructure, backup, logging, access and provider controls.
+- [ ] Perform threat modelling, security testing and remediation tracking.
+- [ ] Establish retention, evidence, monitoring and release-control owners.
+- [ ] Exercise incident response and disaster recovery.
 
 ## Change boundary
 
-Phase 1 was documentation-only and has been merged. Phase 2 is being developed on a separate feature branch. Its migration is a source change only and has **not** been applied to the production Neon database. No Vercel settings, secrets, DNS or production deployment have been changed. No legal certification or compliance guarantee is made.
+Phase 1 and Phase 2 source changes are merged. Phase 2 migration `0009_privacy_requests.sql` is in source but has **not** been applied to the production Neon database. Vercel deployment history reviewed after the merge did not show a production deployment of the Phase 2 merge commit. No Vercel settings, secrets or DNS were changed. No legal certification or compliance guarantee is made.
 
 ## Evidence baseline
 
 - Repository: `shamiursunny/sunnywork`
-- Current main after Phase 1 merge: `ddf1bebfe2161a258ee55c518b8aeb28edd1ac1e`
-- Phase 2 branch: `compliance/phase-2-privacy-controls-2026-12`
+- Current main after Phase 2 merge: `e5ec00c2eace668da3c12fa9ddfa538b71aac95e`
+- Phase 3–4 documentation branch: `compliance/phases-3-4-governance-2026-12`

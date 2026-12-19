@@ -10,7 +10,7 @@
 - Neon/Postgres production database (deployment context)
 - Vercel hosting/runtime (deployment context)
 - OAuth identity providers (Google and optional Grok broker)
-- AI model endpoints (Grok and configurable custom providers)
+- AI model endpoints (Pollinations-backed Maia, OpenAI-compatible, Gemini and user-configured custom endpoints)
 - Paddle billing services
 - User-selected APIs, websites and browser destinations
 - GitHub repository and CI (source and build artefacts)
@@ -22,7 +22,7 @@
 | Sign-in | User credentials or OAuth redirect/token exchange → Better Auth → user/session/account records | `src/lib/auth/server.ts`, `migrations/0001_auth.sql` | Confirm provider scopes, token encryption, retention and privacy disclosure |
 | Workspace persistence | Authenticated user ID + workspace payload → `workspace_snapshots` | `src/lib/make/workspace.server.ts`, `migrations/0002_workspace.sql` | Inventory every payload field; verify isolation, export and deletion |
 | Scenario execution | Trigger payload → engine → modules → step inputs/outputs → execution/workspace state | `src/lib/make/engine.ts` | Prevent secrets and unnecessary personal data entering logs or persisted snapshots |
-| AI processing | Prompt/context/configuration → Grok or custom LLM endpoint → generated text | `src/lib/make/engine.ts`, `src/lib/make/server-fns.ts` | Identify exact providers, countries, contractual roles, retention and training terms |
+| AI processing | Prompt/system text + workflow context → Maia/Pollinations, Gemini, OpenAI-compatible or custom endpoint → generated text returned to workflow engine | `src/lib/make/engine.ts`, `src/lib/make/server-fns.ts`, `src/lib/make/catalog.ts` | Confirm actual upstream model, provider contract, countries, retention, training and deletion terms |
 | External API/browser | Workflow parameters and payload → proxy/browser service → user-selected URL → response | `src/lib/make/engine.ts`, `src/lib/make/server-fns.ts` | User-controlled destinations, outbound request security, personal-data disclosure and SSRF protections |
 | MCP access | Bearer API key or session → authentication → workspace snapshot read → JSON-RPC response | `src/routes/api/mcp.ts`, API-key modules | Scope, rate limits, key rotation, access logging and data minimisation |
 | Billing | Paddle webhook → signature check → local subscription/plan update | `src/lib/make/paddle.server.ts`, billing migrations | Verify live webhook configuration, data fields, roles and financial retention |
@@ -48,4 +48,4 @@
 - Whether all paths consistently strip secrets before persistence.
 - Operational incident detection, escalation and notification timelines.
 
-This map is an engineering starting point, not a formal record of processing activities or a verified network diagram.
+This map is an engineering starting point, not a formal record of processing activities or a verified network diagram. AI prompts and keys are transmitted through Sunnywork's server to the configured provider; generated outputs can flow to later workflow steps and may be included in workspace execution data. User-configured keys are stripped from the server-side workspace snapshot, but this does not prevent their transmission during a model call.
