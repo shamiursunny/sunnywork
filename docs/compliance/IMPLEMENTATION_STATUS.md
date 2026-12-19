@@ -23,7 +23,7 @@
 - [x] Add bounded request details, a basic server-side open-request check and a best-effort audit event.
 - [x] Explain manual review and the limited scope of current workspace export/erase controls in the product.
 - [x] Add a privacy request workflow document.
-- [ ] Add authorised operator review and fulfilment controls.
+- [x] Add an admin-only request queue and status controls using the existing server-side admin access check.\n- [ ] Add requester communications and a documented evidence record for each fulfilment decision.
 - [ ] Confirm identity verification, legal response periods, contact ownership and retention schedule.
 - [ ] Test migration, request validation, ownership isolation and lifecycle behaviour.
 - [ ] Validate export/deletion against all data stores, backups and subprocessors.
