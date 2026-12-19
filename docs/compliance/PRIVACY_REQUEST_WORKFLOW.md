@@ -12,8 +12,8 @@ The account settings workflow allows an authenticated user to submit and review 
 - The user ID is obtained from the verified server context, never from client input.
 - Reads are scoped to the authenticated user's ID.
 - Request type is allow-listed; additional details are limited to 2,000 characters.
-- The application limits each account to five open requests.
-- Submission is recorded in the existing audit log.
+- A server-side pre-insert check limits each account to five open requests in ordinary sequential use. It is not an atomic concurrency limit or general rate limiter.
+- Submission attempts to write an event to the existing audit log. The current audit helper suppresses write failures, so this is best-effort logging, not guaranteed evidence of every submission.
 - Request records are not visible to other users through these functions.
 - No request is automatically marked fulfilled and no data is automatically erased by this intake feature.
 
