@@ -95,3 +95,60 @@ test("privacy request migration is idempotent", async () => {
     await db.close();
   }
 });
+
+
+test("request history query is isolated to the authenticated requester", async () => {
+  const db = await createDatabase();
+  try {
+    await insertUser(db, "owner-1", "owner1@example.test");
+    await insertUser(db, "owner-2", "owner2@example.test");
+    await db.query(
+      "insert into privacy_requests (id, user_id, request_type) values ($1, $2, 'access'), ($3, $4, 'erasure')",
+      ["pr_owner_1", "owner-1", "pr_owner_2", "owner-2"],
+    );
+
+    const ownerOneRows = await db.query(
+      "select id from privacy_requests where user_id = $1 order by created_at desc limit 20",
+      ["owner-1"],
+    );
+    assert.deepEqual(ownerOneRows.rows.map((row) => row.id), ["pr_owner_1"]);
+  } finally {
+    await db.close();
+  }
+});
+
+test("review lifecycle rejects updates after a request reaches a final status", async () => {
+  const db = await createDatabase();
+  try {
+    await insertUser(db, "requester-3", "requester3@example.test");
+    await insertUser(db, "reviewer-2", "reviewer2@example.test");
+    const requestId = "pr_00000000-0000-4000-8000-000000000002";
+    await db.query(
+      "insert into privacy_requests (id, user_id, request_type) values ($1, $2, 'access')",
+      [requestId, "requester-3"],
+    );
+
+    const movedToReview = await db.query(
+      "update privacy_requests set status = 'in_review', reviewed_by = $2, reviewed_at = now(), updated_at = now() where id = $1 and status in ('pending', 'in_review') returning id",
+      [requestId, "reviewer-2"],
+    );
+    assert.equal(movedToReview.rows.length, 1);
+
+    const fulfilled = await db.query(
+      "update privacy_requests set status = 'fulfilled', reviewed_by = $2, reviewed_at = now(), updated_at = now() where id = $1 and status in ('pending', 'in_review') returning id",
+      [requestId, "reviewer-2"],
+    );
+    assert.equal(fulfilled.rows.length, 1);
+
+    const attemptedReopen = await db.query(
+      "update privacy_requests set status = 'in_review', reviewed_by = $2, reviewed_at = now(), updated_at = now() where id = $1 and status in ('pending', 'in_review') returning id",
+      [requestId, "reviewer-2"],
+    );
+    assert.equal(attemptedReopen.rows.length, 0);
+
+    const finalRow = await db.query("select status from privacy_requests where id = $1", [requestId]);
+    assert.equal(finalRow.rows[0].status, "fulfilled");
+  } finally {
+    await db.close();
+  }
+});
