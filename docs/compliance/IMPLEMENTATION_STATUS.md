@@ -20,7 +20,7 @@
 
 - [x] Add authenticated privacy request intake for access, export, rectification, erasure, restriction, objection and other requests.
 - [x] Scope request creation and history to the verified authenticated user.
-- [x] Add bounded request details, an open-request cap and an audit event.
+- [x] Add bounded request details, a basic server-side open-request check and a best-effort audit event.
 - [x] Explain manual review and the limited scope of current workspace export/erase controls in the product.
 - [x] Add a privacy request workflow document.
 - [ ] Add authorised operator review and fulfilment controls.
