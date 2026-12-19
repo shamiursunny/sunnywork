@@ -45,7 +45,7 @@ function SettingsPage() {
   const email = user?.primaryEmail ?? "";
   const name = user?.displayName ?? email.split("@")[0] ?? "Account";
   const [activity, setActivity] = useState<{ id: string; action: string; target: string; detail: string; createdAt: string }[]>([]);
-  const [privacyRequests, setPrivacyRequests] = useState<{ id: string; requestType: PrivacyRequestType; status: string; message: string; createdAt: string }[]>([]);
+  const [privacyRequests, setPrivacyRequests] = useState<{ id: string; requestType: PrivacyRequestType; status: string; createdAt: string }[]>([]);
   const [privacySubmitting, setPrivacySubmitting] = useState(false);
   useEffect(() => {
     let live = true;
