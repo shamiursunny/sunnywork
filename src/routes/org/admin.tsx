@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { PLAN_PRICE_CENTS } from "@/lib/make/admin";
 import { adminAddInvoice, adminDesk, adminGrantAccess, adminRevokeAccess, adminUpdateClient } from "@/lib/make/admin-functions";
 import { adminAuditLog } from "@/lib/make/audit-actions";
+import { adminListPrivacyRequests, adminUpdatePrivacyRequest, type PrivacyRequestStatus } from "@/lib/make/privacy-actions";
 import { useAdminAccess } from "@/lib/make/use-admin-access";
 import type { PlanId } from "@/lib/make/account";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
@@ -43,6 +44,7 @@ type Invoice = {
 };
 
 type Grant = { email: string; userId: string | null; grantedBy: string; createdAt: string };
+type PrivacyRequest = { id: string; userId: string; email: string; requestType: string; message: string; status: PrivacyRequestStatus; createdAt: string; updatedAt: string; reviewedAt: string | null };
 
 type Desk = { clients: Client[]; invoices: Invoice[]; grants: Grant[]; listedMonthlyCents: number };
 
@@ -55,6 +57,8 @@ function AdminPage() {
   const { isAdmin: allowed, isSuperAdmin, checking } = useAdminAccess();
   const [grantEmail, setGrantEmail] = useState("");
   const [auditEntries, setAuditEntries] = useState<{ id: string; actorEmail: string; action: string; target: string; detail: string; createdAt: string }[]>([]);
+  const [privacyRequests, setPrivacyRequests] = useState<PrivacyRequest[]>([]);
+  const [privacyBusyId, setPrivacyBusyId] = useState<string | null>(null);
   const [desk, setDesk] = useState<Desk | null>(null);
   const [error, setError] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -87,6 +91,15 @@ function AdminPage() {
         if (res.ok) setAuditEntries(res.entries);
       })
       .catch(() => {});
+  }, [allowed]);
+
+  useEffect(() => {
+    if (!allowed) return;
+    void adminListPrivacyRequests()
+      .then((res) => {
+        if (res.ok) setPrivacyRequests(res.requests);
+      })
+      .catch(() => setError("Could not load privacy requests."));
   }, [allowed]);
 
   const selected = desk?.clients.find((client) => client.id === selectedId) ?? null;
@@ -220,6 +233,60 @@ function AdminPage() {
                 <span className="text-muted">
                   by {entry.actorEmail || "system"} · {entry.target} {entry.detail} · {entry.createdAt.slice(0, 16).replace("T", " ")}
                 </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="mt-8 rounded-lg border border-border bg-surface p-4">
+        <h2 className="font-medium">Privacy request review</h2>
+        <p className="mt-1 text-sm text-muted">
+          Review requests submitted by signed-in users. Status changes are recorded for internal tracking; this panel does not send a response to the requester or perform an export or deletion.
+        </p>
+        {privacyRequests.length === 0 ? (
+          <p className="mt-3 text-sm text-muted">No privacy requests are currently recorded.</p>
+        ) : (
+          <ul className="mt-3 space-y-3">
+            {privacyRequests.map((request) => (
+              <li key={request.id} className="rounded-md border border-border p-3">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <p className="font-medium capitalize">{request.requestType.replace("_", " ")}</p>
+                    <p className="text-xs text-muted">{request.email} · {request.createdAt.slice(0, 16).replace("T", " ")} UTC</p>
+                  </div>
+                  <span className="rounded border border-border px-2 py-0.5 text-xs capitalize">{request.status.replace("_", " ")}</span>
+                </div>
+                {request.message ? <p className="mt-2 whitespace-pre-wrap text-sm text-muted">{request.message}</p> : null}
+                {request.reviewedAt ? <p className="mt-2 text-xs text-subtle">Last reviewed {request.reviewedAt.slice(0, 16).replace("T", " ")} UTC</p> : null}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {(["in_review", "fulfilled", "declined"] as const).map((nextStatus) => (
+                    <Button
+                      key={nextStatus}
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={privacyBusyId === request.id || request.status === nextStatus}
+                      onClick={() => {
+                        setPrivacyBusyId(request.id);
+                        void adminUpdatePrivacyRequest({ data: { requestId: request.id, status: nextStatus } })
+                          .then(async (res) => {
+                            if (!res.ok) {
+                              toast.error(res.error);
+                              return;
+                            }
+                            toast.success("Privacy request status updated");
+                            const latest = await adminListPrivacyRequests();
+                            if (latest.ok) setPrivacyRequests(latest.requests);
+                          })
+                          .catch(() => toast.error("Could not update the privacy request"))
+                          .finally(() => setPrivacyBusyId(null));
+                      }}
+                    >
+                      {nextStatus === "in_review" ? "Mark in review" : nextStatus === "fulfilled" ? "Mark fulfilled" : "Decline"}
+                    </Button>
+                  ))}
+                </div>
               </li>
             ))}
           </ul>

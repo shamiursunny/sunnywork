@@ -1,6 +1,6 @@
 # Provisional data inventory
 
-**Evidence cut-off:** Repository `main` at `3c65a30b14cfd3c7957f92a4ffaec1217b634e62`  
+**Evidence cut-off:** Phase 2 branch based on `main` after Phase 1 merge (`ddf1bebfe2161a258ee55c518b8aeb28edd1ac1e`)  
 **Status:** Partial code-and-migration review. Not a complete production data map.
 
 This inventory records data types visible in inspected source and migration files. It does not prove what is populated in the live Neon database, what Vercel logs retain, where backups reside, or what external providers retain.
@@ -19,6 +19,7 @@ This inventory records data types visible in inspected source and migration file
 | API keys | Hashed key, prefix, name, creation, last-used, revoked timestamps | `api_keys` table; MCP route authenticates bearer key | Hash algorithm, expiry policy, rotation, deletion, audit and usage retention |
 | Billing and subscription | Plan, payment status, invoice amount/currency/period/note; Paddle customer/subscription identifiers and settings | Billing tables and Paddle server code; checkout provider processes payments | Full migration inventory, seller/controller roles, invoice retention, actual payment processor configuration |
 | Admin/audit | Actor user ID/email, action, target, detail, timestamp | `audit_log`; audit helper truncates target/detail lengths | Which actions are logged, access controls, retention, whether detail may contain personal data/secrets |
+| Privacy requests | Request ID, user ID, request type, user-provided details, status and timestamps | `privacy_requests` table in migration `0009_privacy_requests.sql`; user-scoped server functions | Operator access, response deadlines, retention and fulfilment evidence are not yet implemented |
 | Network/security metadata | Request IP, user agent, request headers, DNS and target host information | Auth session schema; security page describes rate limiting and outbound request checks | Vercel/edge/function logs, retention, access and region |
 | User-supplied knowledge/content | Text chunks, files or records used by knowledge search and workflow modules | Knowledge chunking/search logic and workspace data-store types | Upload sources, file storage, provider exposure, data classification, deletion and backup behavior |
 

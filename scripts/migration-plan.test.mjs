@@ -58,15 +58,12 @@ test("non-.sql entries are dropped (readdir also yields the auth/ directory)", (
 
 test("the active auth schema is in the root migration set", () => {
   const migrationsDir = join(projectRoot(), "migrations");
-  const active = pendingMigrations(readdirSync(migrationsDir), []).map(({ name }) => name);
-  assert.deepEqual(active, [
-    "0001_auth.sql",
-    "0002_workspace.sql",
-    "0003_billing.sql",
-    "0004_paddle.sql",
-    "0005_payment_settings.sql",
-  ]);
-  assert.ok(readdirSync(join(migrationsDir, "auth")).includes("0001_auth.sql"));
+  const entries = readdirSync(migrationsDir);
+  const active = pendingMigrations(entries, []).map(({ name }) => name);
+  assert.ok(active.includes(AUTH_MIGRATION));
+  assert.deepEqual(active, [...active].sort());
+  assert.ok(readdirSync(join(migrationsDir, "auth")).includes(AUTH_MIGRATION));
+  assert.equal(active.includes("auth"), false);
 });
 
 test("this workspace's auth schema copy is byte-identical to its source", () => {
