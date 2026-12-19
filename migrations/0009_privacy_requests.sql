@@ -10,6 +10,8 @@ create table if not exists privacy_requests (
   status text not null default 'pending' check (
     status in ('pending', 'in_review', 'fulfilled', 'declined', 'cancelled')
   ),
+  reviewed_by text references "user" ("id") on delete set null,
+  reviewed_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
