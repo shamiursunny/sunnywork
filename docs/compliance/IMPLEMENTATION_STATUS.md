@@ -5,58 +5,61 @@
 ## Phase 1 — Legal and data foundations
 
 - [x] Verify repository, default branch and baseline commit.
-- [x] Review current privacy, terms and security pages.
-- [x] Inspect selected authentication, workspace persistence, workflow execution, audit, API-key, MCP and billing code.
-- [x] Inspect selected schema migrations for identity, workspace, billing, API-key and audit records.
+- [x] Review key privacy, terms and security pages and selected data-handling paths.
 - [x] Create an initial jurisdictional legal register with official primary-source links where available.
 - [x] Create a provisional data inventory and architecture flow map.
 - [x] Record unresolved owner decisions and production evidence gaps.
-- [x] Merge documentation-only Phase 1 PR #5 into `main` (merge commit `ddf1bebfe2161a258ee55c518b8aeb28edd1ac1e`).
-- [ ] Full repository-wide personal-data and secret-flow audit.
+- [ ] Complete repository-wide personal-data and secret-flow review.
 - [ ] Verify live provider configuration, regions, contracts, backup/log retention and deletion behaviour.
-- [ ] Owner and qualified legal counsel review of entity, markets, role allocation and notices.
+- [ ] Obtain owner and qualified legal counsel review of entity, markets, role allocation and notices.
 
 ## Phase 2 — Privacy and data-rights controls
 
 - [x] Add authenticated privacy request intake for access, export, rectification, erasure, restriction, objection and other requests.
-- [x] Scope request creation and history to the verified authenticated user.
-- [x] Add bounded request details, a basic server-side open-request check and a best-effort audit event.
-- [x] Explain manual review and the limited scope of current workspace export/erase controls in the product.
-- [x] Add a privacy request workflow document.
-- [x] Add an admin-only request queue and status controls using the existing server-side admin access check.
-- [ ] Add requester communications and a documented evidence record for each fulfilment decision.
-- [ ] Confirm identity verification, legal response periods, contact ownership and retention schedule.
-- [x] Test migration SQL application, schema/index creation, request type/status constraints and foreign-key lifecycle in ephemeral PGlite.
-- [ ] Add application-level tests for request validation, ownership isolation and status lifecycle.
-- [ ] Validate export/deletion against all data stores, backups and subprocessors.
+- [x] Scope requester history to the authenticated user and protect the admin queue with the existing server-side admin check.
+- [x] Extract request and review validation into pure functions with automated tests.
+- [x] Restrict admin status updates to pending/in-review records so terminal requests cannot be reopened through the current action.
+- [x] Test migration schema, constraints, foreign-key lifecycle, requester-scoped query behaviour and terminal status update behaviour in ephemeral PGlite.
+- [x] Document a manual fulfilment procedure, evidence-record template and acknowledgement/outcome communication templates.
+- [ ] Implement and verify requester communications; no email notification integration is currently present.
+- [ ] Confirm identity verification, jurisdiction-specific response periods, contact ownership and retention schedule.
+- [ ] Validate complete export/deletion against all data stores, backups and subprocessors.
 - [ ] Review privacy notice wording against confirmed legal entity, providers and markets.
+- [ ] Apply migration `0009_privacy_requests.sql` to production only after a production-safe rehearsal, backup/restore readiness check and explicit approval.
 
 ## Phase 3 — Responsible AI governance
 
 - [x] Create a source-derived AI system and feature inventory.
-- [x] Document an interim responsible AI use baseline, provider evidence register and human-oversight requirements.
+- [x] Document interim responsible AI use, provider evidence and human-oversight requirements.
 - [ ] Confirm intended purposes, customer markets, minors and consequential-decision restrictions with the owner and counsel.
 - [ ] Verify provider contracts, model identity, processing regions, retention and training settings.
 - [ ] Design and test product-level human approval gates for consequential downstream actions.
-- [ ] Decide whether and how customer-facing AI disclosures must change after legal review.
+- [ ] Decide customer-facing AI disclosures after legal and product review.
 
 ## Phase 4 — Security and continuous compliance
 
-- [x] Create a proposed incident response runbook and source-evidence security control register.
+- [x] Create an incident response runbook and source-evidence security control register.
+- [x] Document response sequence, evidence fields and readiness gaps.
 - [ ] Name primary and backup incident responders and test contact channels.
 - [ ] Verify production infrastructure, backup, logging, access and provider controls.
-- [ ] Perform threat modelling, security testing and remediation tracking.
+- [ ] Complete threat modelling and independent security testing, with remediation tracked.
 - [ ] Establish retention, evidence, monitoring and release-control owners.
 - [ ] Exercise incident response and disaster recovery.
 
-## Change boundary
+## Deployment and data safety boundary
 
-Phase 1 and Phase 2 source changes are merged. Phase 2 migration `0009_privacy_requests.sql` is in source but has **not** been applied to the production Neon database. Vercel deployment history reviewed after the merge did not show a production deployment of the Phase 2 merge commit. No Vercel settings, secrets or DNS were changed. No legal certification or compliance guarantee is made.
+- Migration `0009_privacy_requests.sql` is committed to source. Production application is not confirmed and must not be inferred from CI/PGlite tests.
+- PGlite tests are ephemeral and do not connect to Neon.
+- The GitHub CI build step explicitly does not run database migrations. The migration script is a separate explicit command.
+- No production database migration, Vercel setting, secret, DNS change or deployment was performed as part of this hardening branch.
+- Do not deploy the privacy-request routes to production before confirming the production schema, otherwise the routes may query a table that does not exist.
+- Production release requires a rehearsed migration/rollback plan, verified backup/restore path, exact target confirmation and explicit approval.
 
 ## Evidence baseline
 
 - Repository: `shamiursunny/sunnywork`
-- Current main after Phase 2 merge: `e5ec00c2eace668da3c12fa9ddfa538b71aac95e`
-- Phase 3–4 governance documentation merged in PR #7 (`8c000171c3f6b34e7d3c6d2ace5334bcbf745adc`).
-- Phase 2 migration tests merged in PR #8 (`394b6b1874f6bc89c39c321da79c2a005007d0e6`).
-- Current main: `394b6b1874f6bc89c39c321da79c2a005007d0e6`.
+- Baseline main before this branch: `809b3c627cdf3cb9cbc287a24d64561f28e5211a`
+- Phase 1 PR #5, Phase 2 PR #6, governance PR #7, migration-test PR #8 and status PR #9 are merged.
+- This branch adds privacy validation/lifecycle hardening and tests; it is not yet merged.
+- Automated test and build results for this branch are pending CI.
+- No legal certification, audit opinion or compliance guarantee is claimed.
