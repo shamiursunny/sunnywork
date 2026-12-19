@@ -19,7 +19,7 @@ The account settings workflow allows an authenticated user to submit and review 
 
 ## Manual fulfilment
 
-An authorised operator must verify the request, determine the applicable law and exceptions, identify all relevant data stores and subprocessors, perform the action, record the outcome and communicate with the requester. This PR does not yet provide an administrative review console or automated identity-verification process beyond the authenticated account session.
+An authorised Sunnywork admin can view the request queue and change a request to in review, fulfilled or declined. These status changes are recorded with reviewer identity and timestamp and an audit event is attempted. The admin panel does not send a response to the requester, perform an export or deletion, or establish that the request has been legally fulfilled. The operator must separately verify the requester as appropriate, determine applicable law and exceptions, identify relevant data stores and subprocessors, perform the action, retain evidence and communicate with the requester. Identity verification currently relies on the signed-in account session; no additional verification procedure is implemented.
 
 ## Existing account controls
 
