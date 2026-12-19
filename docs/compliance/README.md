@@ -23,6 +23,7 @@ This directory records the legal and operational questions that Sunnywork must r
 - [Security incident response](./SECURITY_INCIDENT_RESPONSE.md) — proposed incident runbook.
 - [Security control register](./SECURITY_CONTROL_REGISTER.md) — observed code controls and verification backlog.
 - [Phase status](./IMPLEMENTATION_STATUS.md) — scope, evidence and outstanding work.
+- [Change log](./CHANGELOG.md) — dated source changes and verification evidence.
 
 ## Important interpretation rules
 
