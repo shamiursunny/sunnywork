@@ -1,9 +1,9 @@
 # Sunnywork Legal, Privacy & Responsible AI Framework
 
-**Status:** Phase 1 foundations — draft for review  
+**Status:** Phase 1 foundations merged; Phase 2 privacy-request intake in progress  
 **Prepared:** 19 December 2026  
-**Repository baseline reviewed:** `main` at `3c65a30b14cfd3c7957f92a4ffaec1217b634e62`  
-**Scope:** Documentation and evidence mapping only. No production code, database, hosting configuration or customer data was changed.
+**Repository baseline reviewed:** `main` at `ddf1bebfe2161a258ee55c518b8aeb28edd1ac1e`  
+**Scope:** Documentation and application changes are tracked by phase. Phase 2 includes a source migration that has not been applied to any production database. No production code deployment, database schema, hosting configuration or customer data has been changed.
 
 ## Purpose
 
