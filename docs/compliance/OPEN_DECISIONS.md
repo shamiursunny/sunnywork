@@ -1,6 +1,7 @@
 # Open owner decisions and evidence requests
 
-**Purpose:** Resolve business facts that cannot responsibly be inferred from repository code.
+**Purpose:** Resolve business facts that cannot responsibly be inferred from repository code.  
+**Last reviewed:** 19 December 2026
 
 | ID | Decision / fact needed | Why it matters | Current status |
 |---|---|---|---|
@@ -22,6 +23,10 @@
 | D-16 | Name primary and backup security/privacy incident responders and verify the published contact mailbox is monitored | Incident response and statutory/customer notifications | Not confirmed |
 | D-17 | Confirm whether provider contracts permit processing of customer data and define retention, training, deletion and incident reporting | Controller/processor obligations and provider risk | Not verified |
 
+## Deployment/domain note
+
+The owner confirms that `sunnywork.shamiur.com` is their domain and that the live deployment is working. A read-only Vercel API response reported a pending TXT verification challenge for the domain. This does not establish that the public site is down or that ownership is disputed. No DNS or domain reassignment is required for this documentation close-out; investigate the dashboard/API discrepancy separately only if it affects service or the owner requests it.
+
 ## Evidence required before remaining programme work
 
 1. Confirm the legal entity and contracting details.
@@ -35,4 +40,4 @@
 9. Name incident-response owners and verify emergency contact channels.
 10. Approve interim customer-use restrictions and determine whether product-level human approval controls are required.
 
-No personal data, production database contents, API credentials or secret values should be pasted into this document or an issue.
+No personal data, production database contents, API credentials or secret values should be pasted into this document or a public issue.
