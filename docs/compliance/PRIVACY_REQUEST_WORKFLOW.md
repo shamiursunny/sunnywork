@@ -1,6 +1,6 @@
 # Privacy request workflow — operational procedure
 
-**Status:** Authenticated intake, requester-scoped history and admin review are implemented in source. The production migration is not confirmed applied. Fulfilment, identity checks and requester communications remain manual.
+**Status:** Authenticated intake, requester-scoped history and admin review are implemented in source. Migration `0009_privacy_requests.sql` has been applied to the active Neon production branch and the matching Vercel application deployment is `READY`. Fulfilment, identity checks and requester communications remain manual.
 
 ## Scope
 
@@ -17,6 +17,14 @@ The account settings workflow allows an authenticated user to submit and review 
 - Submission and review attempt to write audit events. The existing audit helper suppresses write failures, so audit records are best-effort and not guaranteed evidence.
 - Request records are not visible to other users through the requester history function.
 - No request is automatically marked fulfilled and no data is automatically erased by this intake feature.
+
+## Production migration evidence
+
+- Migration `0009_privacy_requests.sql` was rehearsed on an isolated Neon branch before production application.
+- A manual snapshot was captured immediately before application: `snap-bold-paper-a1bcb050`.
+- Post-application schema inspection confirmed the table, index, check constraints and foreign keys.
+- The new table contained zero requests at verification time.
+- Snapshot restoration has not been tested. Do not treat snapshot creation alone as proof of a tested recovery procedure.
 
 ## Manual fulfilment procedure
 
